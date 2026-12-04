@@ -20,3 +20,6 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
 .toc ol { margin: 4px 0; }
 .k { font-family: system-ui, sans-serif; font-size: .9em; background: #f3eee2; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; white-space: nowrap; }
 .tip { border-left: 3px solid var(--accent); padding: 4px 12px; color: var(--muted); }
+.plat { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 8px 0 4px; }
+.plat th, .plat td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+.plat th { background: #f3eee2; width: 34%; font-weight: 600; }
