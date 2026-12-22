@@ -813,6 +813,7 @@ const STALE_MONTHS = 6;
 const PLATFORMS = ["ACM Digital Library","Annual Reviews","APA PsycNet","Arctic Health","arXiv","Asta","BDSL Online","Bibliothèque et Archives Canada","Biodiversity Heritage Library","BioOne","bioRxiv","Blacklight","BLLDB","Brepolis","Brill Bibliographies","BVS","CABI Digital Library","Cairn.info","CIRRELT","ClinicalTrials.gov","Cochrane Library","Consensus","CrimRxiv","CumInCAD","Dimensions","EBSCOhost","Emerald Insight","Engineering Village","EPrints","ERIC.ed.gov (IES)","Érudit","ETS TestLink","Europe PMC","Famili@","Google Scholar","HAL","HAPI","I-Portal","IDEAS/RePEc","IEEE Xplore","IPB","Isidore","JSTOR","LeapSpace","LiSSa","MathSciNet","Narrative Sources","NBER","NUMDAM","OJS","Omeka S","OpenAlex","OpenBibArt","OpenEdition","OSF Preprints","OTseeker","Overton","Ovid","Papyrus / Scholaris (DSpace)","Pascal et Francis","PEDro","PEN","Persée","PhilPapers","PLOS","Primo","Project Euclid","Project MUSE","ProQuest","PsychPorta","Publimath","PubMed","Pythia","Redalyc","Références SST","Regesta Imperii","ROSA P","Sage Research Methods","SciELO","SciX (NASA ADS)","Scopus","Semantic Scholar","SirsiDynix","Sofia (WorldCat Discovery)","speechBITE","Syracuse","Taylor & Francis Online","The Lens","theses.fr","Trip","Undermind","VuFind","Web of Science","Wiley Online Library","zbMATH Open"];
 // Accueil des bases les plus courantes, pour commencer d'un clic (les autres dépendent de l'accès de chaque bibliothèque)
 const HOME = {
+  __proto__: null,
   'Érudit': 'https://www.erudit.org/', 'Cairn.info': 'https://shs.cairn.info/', 'ERIC.ed.gov (IES)': 'https://eric.ed.gov/', PubMed: 'https://pubmed.ncbi.nlm.nih.gov/',
   'APA PsycNet': 'https://psycnet.apa.org/', 'Web of Science': 'https://www.webofscience.com/', Scopus: 'https://www.scopus.com/', ProQuest: 'https://www.proquest.com/',
   'theses.fr': 'https://theses.fr/', HAL: 'https://hal.science/', Isidore: 'https://isidore.science/', 'Persée': 'https://www.persee.fr/', JSTOR: 'https://www.jstor.org/',
@@ -823,9 +824,19 @@ const HOME = {
 /* ---------- Données ---------- */
 const demo = HelikeDemo();
 const PREF = 'helike-tableau-de-bord';
-let prefs = { plan: {}, skip: {}, goal: {}, notes: {}, wit: {}, marks: {}, ps: {}, guide: {}, view: 'vue' };
-try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF) || '{}')); } catch (_) { /* stockage indisponible */ }
-const savePrefs = () => { try { localStorage.setItem(PREF, JSON.stringify(prefs)); } catch (_) { /* idem */ } };
+// ce que l'utilisateur écrit ici, rangé par nom de projet. Objets sans prototype : un projet peut s'appeler « constructor »
+const KEYS = ['plan', 'skip', 'goal', 'notes', 'wit', 'marks', 'ps', 'guide'];
+const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+const own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : undefined);
+const freshPrefs = (d) => ({ view: 'vue', ...obj(d), ...Object.fromEntries(KEYS.map((k) => [k, Object.assign(Object.create(null), obj(obj(d)[k]))])) });
+let prefs = freshPrefs();
+try { prefs = freshPrefs(JSON.parse(localStorage.getItem(PREF) || '{}')); } catch (_) { /* stockage indisponible */ }
+let unsaved = false;
+const UNSAVED = 'Vos derniers ajouts ne sont pas enregistrés dans ce navigateur : son stockage est plein ou bloqué. Cliquez sur « Enregistrer mes ajouts » pour les garder dans un fichier.';
+const savePrefs = () => {
+  try { localStorage.setItem(PREF, JSON.stringify(prefs)); if (unsaved) { unsaved = false; say(''); } } catch (_) { unsaved = true; say(UNSAVED); }
+  return !unsaved;
+};
 
 // La sauvegarde ouverte reste dans ce navigateur (IndexedDB) ; rien n'est envoyé
 const store = (mode, fn) => new Promise((ok) => {
@@ -834,7 +845,8 @@ const store = (mode, fn) => new Promise((ok) => {
     r.onupgradeneeded = () => r.result.createObjectStore('kv');
     r.onerror = () => ok(null);
     r.onsuccess = () => {
-      const t = r.result.transaction('kv', mode), q = fn(t.objectStore('kv'));
+      const t = r.result.transaction('kv', mode);
+      let q; try { q = fn(t.objectStore('kv')); } catch (_) { r.result.close(); ok(null); return; }
       t.oncomplete = () => { r.result.close(); ok(q.result); };
       t.onerror = t.onabort = () => { r.result.close(); ok(null); };
     };
@@ -843,12 +855,14 @@ const store = (mode, fn) => new Promise((ok) => {
 
 let entries = [], pins = [], source = { kind: 'demo' }, project = '', eqBase = '', allTodo = false, creating = false;
 
-// Mêmes contrôles que la restauration d'une sauvegarde dans l'extension
+// Mêmes contrôles que la restauration d'une sauvegarde dans l'extension, et une longueur d'équation que la page peut afficher sans figer
+const EQ_MAX = 20000;
+const fit = (e) => { if (e.equation.length > EQ_MAX) e.equation = e.equation.slice(0, EQ_MAX) + '…'; if (typeof e.icon !== 'string') e.icon = ''; return e; };
 function clean(data) {
   const list = Array.isArray(data) ? data : data && data.entries;
   if (!Array.isArray(list)) throw new Error('format');
   return {
-    entries: X.shareIcons(list.map(X.normalizeEntry).filter(Boolean)).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
+    entries: X.shareIcons(list.map(X.normalizeEntry).filter(Boolean)).map(fit).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
     pins: (Array.isArray(data.pins) ? data.pins : []).map(PN.normalizePin).filter(Boolean),
   };
 }
@@ -890,7 +904,7 @@ function read() {
     const list = es.filter((e) => e.platform === name), fin = list.filter((e) => e.final && !e.ai);
     const ai = list.length > 0 && list.every((e) => e.ai);
     // une recherche finale est « à jour » si la même recherche a été relancée depuis moins de 6 mois
-    const old = fin.filter((f) => !list.some((e) => sig(e) === sig(f) && new Date(e.createdAt) >= limit));
+    const recent = new Set(fin.length ? list.filter((e) => new Date(e.createdAt) >= limit).map(sig) : []), old = fin.filter((f) => !recent.has(sig(f)));
     const row = totals.rows.find((r) => r.platform === name);
     const state = ai ? 'ai' : !list.length ? 'plan' : !fin.length ? 'open' : old.length ? 'old' : 'ok';
     return { name, list, fin, old, state, planned: plan.includes(name), count: row ? row.count : null, approx: row && row.approx, missing: row ? row.missing : 0, pins: pinN.get(name) || 0, icon: (list.find((e) => e.icon) || {}).icon };
@@ -1056,8 +1070,9 @@ function equations(d) {
   const b = bs.find((x) => x.name === eqBase) || bs.reduce((m, x) => (x.list.length > m.list.length ? x : m));
   const chips = el('div', 'chips', ...bs.map((x) => { const c = btn(x === b ? 'on' : '', '', () => { eqBase = x.name; render(); }); c.append(badge(x), x.name); c.setAttribute('aria-pressed', String(x === b)); return c; }));
   // relances de la même recherche regroupées
-  const vs = [];
-  b.list.forEach((e) => { const v = vs.find((x) => sig(x.runs[0]) === sig(e)); if (v) v.runs.push(e); else vs.push({ runs: [e] }); });
+  const bySig = new Map();
+  b.list.forEach((e) => { const k = sig(e); if (bySig.has(k)) bySig.get(k).runs.push(e); else bySig.set(k, { runs: [e] }); });
+  const vs = [...bySig.values()];
   const max = Math.max(1, ...b.list.map((e) => e.count || 0));
   const links = PN.countBySearch(d.ps);
   const lis = vs.map((v, i) => {
@@ -1190,7 +1205,7 @@ function temoins(d) {
   // une colonne par base classique : sa recherche finale, sinon la dernière lancée
   const cols = d.bases.filter((b) => b.state !== 'ai' && !skipOf().includes(b.name)).map((b) => ({ b, e: b.fin.at(-1) || b.list.at(-1) }));
   const state = (w, c) => {
-    const hand = (marks[w.id] || {})[c.e.id]; if (hand !== undefined) return [hand, false];
+    const hand = own(own(marks, w.id), c.e.id); if (hand !== undefined) return [hand, false];
     const p = pinOfWit(d, w), ids = c.b.list.filter((e) => sig(e) === sig(c.e)).map((e) => e.id);
     return p && p.sources.some((x) => !x.guessed && ids.includes(x.entryId)) ? ['oui', true] : ['', false];
   };
@@ -1234,6 +1249,9 @@ const PS = [
 function psState(d) {
   const mineP = mine('ps', {}), fins = d.es.filter((e) => e.final && !e.ai), lim = fins.some((e) => e.filters.length);
   const ai = d.bases.filter((b) => b.state === 'ai').map((b) => b.name), reg = d.bases.some((b) => b.name === 'ClinicalTrials.gov');
+  // une recherche finale lancée plus d'une fois
+  const times = new Map(); if (fins.length) d.es.forEach((e) => { const k = sig(e); times.set(k, (times.get(k) || 0) + 1); });
+  const rerun = fins.some((e) => times.get(sig(e)) > 1);
   return PS.map(([n, name, what]) => {
     const v = mineP[n] || {}; let auto = null, hint = '';
     if ([1, 8, 13, 15].includes(n)) {
@@ -1244,7 +1262,7 @@ function psState(d) {
     if (n === 9 && fins.length) hint = lim ? 'Les filtres sont dans l’annexe Helike. Il reste à les justifier.' : 'Aucun filtre dans vos recherches finales : dites-le.';
     if (n === 7 && ai.length) hint = `Vous avez utilisé ${ai.join(', ')} : à mentionner ici.`;
     if (n === 3 && reg) hint = 'Vous avez consulté ClinicalTrials.gov : à mentionner ici.';
-    if (n === 12 && X.runs(fins).size && fins.some((f) => d.es.filter((e) => sig(e) === sig(f)).length > 1)) hint = 'Vous avez relancé des recherches finales : les dates sont dans le journal.';
+    if (n === 12 && rerun) hint = 'Vous avez relancé des recherches finales : les dates sont dans le journal.';
     return { n, name, what, hint, auto, st: auto !== null ? (auto ? 'fait' : '') : v.st || '', txt: v.txt || '' };
   });
 }
@@ -1387,8 +1405,6 @@ function render() {
 const say = (t) => { $('msg').textContent = t; $('msg').hidden = !t; };
 
 // Ajouts faits ici (notes, listes, témoins, PRISMA-S) : un fichier à part, car la sauvegarde Helike ne les contient pas
-const KEYS = ['plan', 'skip', 'goal', 'notes', 'wit', 'marks', 'ps', 'guide'];
-const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const text = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
 const OK = {
   plan: (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').map((x) => x.slice(0, 100)).slice(0, 300) : []),
@@ -1406,7 +1422,7 @@ OK.guide = (v) => {
 };
 function restore(data) {
   for (const k of KEYS) for (const [name, v] of Object.entries(obj(obj(data.prefs)[k]))) if (name !== '__proto__') prefs[k][name] = OK[k](v);
-  savePrefs(); render(); say('Vos ajouts ont été repris.');
+  const kept = savePrefs(); render(); if (kept) say('Vos ajouts ont été repris.');
 }
 $('keepBtn').addEventListener('click', () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify({ format: 'helike-tableau', version: 1, prefs: Object.fromEntries(KEYS.map((k) => [k, prefs[k]])) }, null, 2)], { type: 'application/json' }));
@@ -1420,12 +1436,25 @@ async function openFile(f) {
     const data = JSON.parse(await f.text());
     if (data && data.format === 'helike-tableau') { restore(data); return; }
     use(data, { kind: 'file', name: f.name, at: new Date().toISOString() });
-    await store('readwrite', (o) => o.put({ data: { entries, pins }, source }, 'sauvegarde'));
+    if (await store('readwrite', (o) => o.put({ data: { entries, pins }, source }, 'sauvegarde')) === null) say('Sauvegarde affichée, mais ce navigateur n’a pas pu la garder : il faudra la rouvrir à la prochaine visite.');
   } catch (_) { say('Ce fichier n’est pas une sauvegarde Helike lisible. Dans le journal Helike, utilisez le bouton Sauvegarde, puis ouvrez ici le fichier .json obtenu.'); }
 }
 $('openBtn').addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', (ev) => { openFile(ev.target.files[0]); ev.target.value = ''; });
-$('resetBtn').addEventListener('click', async () => { await store('readwrite', (o) => o.delete('sauvegarde')); project = ''; useDemo(); });
+$('resetBtn').addEventListener('click', async () => { await store('readwrite', (o) => o.delete('sauvegarde')); project = ''; useDemo(); say('Sauvegarde retirée. Ce que vous avez écrit ici reste dans ce navigateur ; sur un ordinateur partagé, cliquez sur « Tout effacer ».'); });
+// Tout effacer : la sauvegarde ouverte et tout ce qui a été écrit ici. Le journal de l'extension n'est pas touché.
+const askWipe = (on) => { $('wipeAsk').hidden = !on; $('wipeBtn').hidden = on; $(on ? 'wipeNo' : 'wipeBtn').focus(); };
+$('wipeBtn').addEventListener('click', () => askWipe(true));
+$('wipeNo').addEventListener('click', () => askWipe(false));
+$('wipeYes').addEventListener('click', async () => {
+  let done = await store('readwrite', (o) => o.clear()) !== null;
+  try { localStorage.removeItem(PREF); } catch (_) { done = false; }
+  prefs = freshPrefs(); unsaved = creating = allTodo = false; eqBase = project = ''; askWipe(false);
+  if (source.kind === 'live') render(); else useDemo();
+  say(done ? 'Tout a été effacé de ce navigateur.' : 'Ce navigateur a refusé l’effacement. Supprimez les données du site helike.ca dans ses réglages.');
+});
+// effacé depuis un autre onglet : celui-ci ne doit pas réécrire l'ancien contenu
+addEventListener('storage', (ev) => { if (ev.key === PREF && ev.newValue === null) location.reload(); });
 $('newBtn').addEventListener('click', () => { prefs.view = 'prepa'; creating = true; render(); scrollTo(0, 0); $('newName').focus(); });
 $('project').addEventListener('change', (ev) => { creating = false; project = ev.target.value; prefs.project = project; eqBase = ''; allTodo = false; savePrefs(); render(); });
 $('copyBtn').addEventListener('click', async () => {
