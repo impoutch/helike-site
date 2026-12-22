@@ -701,20 +701,100 @@ globalThis.HelikeDemo = () => {
   });
   const X = at(60, 9, 0);
   const pins = [
-    pin('p1', ['e7'], at(61, 14, 12), X, 'The influence of sleep quality, sleep duration and sleepiness on school performance in children and adolescents: A meta-analytic review', ['Dewald, J. F.', 'Meijer, A. M.', 'Oort, F. J.'], '2010', 'Sleep Medicine Reviews'),
+    pin('p1', ['e7', 'e10'], at(61, 14, 12), X, 'The influence of sleep quality, sleep duration and sleepiness on school performance in children and adolescents: A meta-analytic review', ['Dewald, J. F.', 'Meijer, A. M.', 'Oort, F. J.'], '2010', 'Sleep Medicine Reviews'),
     pin('p2', ['e7'], at(61, 14, 18), X, 'Sleep loss, learning capacity and academic performance', ['Curcio, G.', 'Ferrara, M.', 'De Gennaro, L.'], '2006', 'Sleep Medicine Reviews'),
     pin('p3', ['e8', 'e12'], at(61, 14, 40), X, 'Sleep and academic performance in later adolescence: results from a large population-based study', ['Hysing, M.', 'Harvey, A. G.'], '2016', 'Journal of Sleep Research'),
-    pin('p4', ['e10'], at(33, 10, 20), null, 'Sleep schedules and daytime functioning in adolescents', ['Wolfson, A. R.', 'Carskadon, M. A.'], '1998', 'Child Development'),
+    pin('p4', ['e10', 'e12'], at(33, 10, 20), null, 'Sleep schedules and daytime functioning in adolescents', ['Wolfson, A. R.', 'Carskadon, M. A.'], '1998', 'Child Development'),
     pin('p5', ['e12'], at(12, 13, 41), null, 'Functional consequences of inadequate sleep in adolescents: A systematic review', ['Shochat, T.', 'Cohen-Zion, M.', 'Tzischinsky, O.'], '2014', 'Sleep Medicine Reviews'),
     pin('p6', ['e12'], at(12, 13, 50), null, 'Sleep, circadian rhythms, and delayed phase in adolescence', ['Crowley, S. J.', 'Acebo, C.', 'Carskadon, M. A.'], '2007', 'Sleep Medicine'),
+    pin('p7', ['e6'], at(88, 10, 9), X, 'Sleep in adolescents: The perfect storm', ['Carskadon, M. A.'], '2011', 'Pediatric Clinics of North America'),
+    pin('p8', ['e9'], at(61, 15, 16), X, 'Insufficient sleep in adolescents and young adults: An update on causes and consequences', ['Owens, J.'], '2014', 'Pediatrics'),
+    pin('p9', ['e10'], at(33, 10, 28), null, 'Changing times: Findings from the first longitudinal study of later high school start times', ['Wahlstrom, K.'], '2002', 'NASSP Bulletin'),
+    pin('p10', ['e10'], at(33, 10, 33), null, 'Sleepless in Chicago: Tracking the effects of adolescent sleep loss during the middle school years', ['Fredriksen, K.', 'Rhodes, J.', 'Reddy, R.', 'Way, N.'], '2004', 'Child Development'),
   ];
   return {
     data: { entries: E, pins }, project: P,
     plan: ['Érudit', 'Cairn.info', 'ERIC.ed.gov (IES)', 'PubMed', 'ProQuest', 'APA PsycNet', 'Web of Science', 'theses.fr'],
     goal: 20,
+    guide: {
+      q: 'Quel est le lien entre le sommeil et la réussite scolaire chez les adolescents ?', bases: ['pubmed', 'eric', 'psy', 'scopus', 'wos'], own: {},
+      concepts: [
+        { name: 'Sommeil', terms: 'sleep quality, sleep duration, sleep depriv*, insomnia', mesh: 'Sleep', eric: 'Sleep', apa: 'Sleep' },
+        { name: 'Réussite scolaire', terms: 'academic achievement, academic performance, school performance', mesh: 'Academic Performance', eric: 'Academic Achievement', apa: 'Academic Achievement' },
+        { name: 'Adolescents', terms: 'adolescent, adolescents, adolescence, teenager*, high school students', mesh: 'Adolescent', eric: 'Adolescents', apa: '' },
+      ],
+    },
+    wit: [
+      { id: 'w1', title: 'Sleep loss, learning capacity and academic performance' },
+      { id: 'w2', title: 'Sleep schedules and daytime functioning in adolescents' },
+      { id: 'w3', title: 'Changing times: Findings from the first longitudinal study of later high school start times' },
+    ],
+    marks: { w1: { e12: 'oui', e10: 'na' }, w3: { e12: 'na' }, w2: { e2: 'na', e14: 'na' } },
+    ps: { 5: { st: 'fait', txt: 'Références des 10 textes retenus parcourues à la main.' }, 3: { st: 'so' }, 10: { st: 'so' }, 11: { st: 'so' } },
     noteDay: at(4, 15, 0), note: 'Essayer « rythmes scolaires » dans Cairn.\nVoir avec la bibliothécaire pour le thésaurus de PsycNet.',
   };
 };
+
+/* Écrit une même recherche (concepts et synonymes) dans la syntaxe de chaque base.
+   Des règles seulement, tirées de l'aide officielle des plateformes (consultée en décembre 2026) :
+     PubMed          https://pubmed.ncbi.nlm.nih.gov/help/
+     ERIC.ed.gov     https://eric.ed.gov/?advanced  (troncature absente de l'aide ; essayée le 2026-12-22 : « adolescen* » ne donne que 2 notices)
+     ProQuest        https://www.proquest.com/help/academic/Search_Tips.html
+     Ovid            https://site.ovid.com/help/documentation/osp/en/Content/syntax.htm et guide de la base APA PsycInfo
+     Scopus          https://dev.elsevier.com/sc_search_tips.html
+     Web of Science  https://webofscience.zendesk.com/hc/en-us/articles/25350084904721-Search-Rules
+   Les descripteurs de thésaurus sont saisis par l'utilisateur, jamais proposés. */
+const HelikeSyntaxe = (() => {
+  // guillemets, parenthèses et crochets sont posés par les règles : on les retire de la saisie
+  const tidy = (t) => String(t).replace(/["“”«»()[\]{}]/g, ' ').replace(/\s+/g, ' ').trim();
+  const split = (t) => { const seen = new Set(); return String(t).split(/[\n,;]+/).map(tidy).filter((x) => /[\p{L}\p{N}]/u.test(x) && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())); };
+  const word = (t) => /^[\p{L}\p{N}]+\*?$/u.test(t);
+  const q = (t) => (word(t) ? t : `"${t}"`);
+  const or = (list) => list.join(' OR ');
+  const group = (list) => (list.length > 1 ? `(${or(list)})` : list[0]);
+  const stem = (min) => (t) => t.split(' ').every((w) => !w.includes('*') || w.indexOf('*') >= min);
+
+  // base : nom de la plateforme dans le journal Helike ; th : thésaurus demandé ; ok : termes que la base accepte ; bloc : un concept
+  const BASES = [
+    { id: 'pubmed', name: 'PubMed', base: 'PubMed', th: 'mesh', ok: stem(4), why: 'PubMed demande au moins 4 lettres avant l’astérisque',
+      where: 'Titre et résumé, plus les MeSH que vous avez saisis avec leurs termes plus précis.',
+      bloc: (t, d) => group([...t.map((x) => `${q(x)}[tiab]`), ...d.map((x) => `"${x}"[mh]`)]) },
+    { id: 'eric', name: 'ERIC', sur: 'ERIC.ed.gov', base: 'ERIC.ed.gov (IES)', th: 'eric', ok: (t) => !t.includes('*'), why: 'ERIC.ed.gov n’a pas de troncature : ajoutez les variantes en toutes lettres',
+      where: 'Titre, auteur, source, résumé et descripteurs.',
+      bloc: (t, d) => group([...t.map(q), ...d.map((x) => `descriptor:"${x}"`)]) },
+    { id: 'eric-pq', name: 'ERIC', sur: 'ProQuest', base: 'ProQuest', th: 'eric', ok: stem(1), why: 'un astérisque ne peut pas commencer un mot',
+      where: 'Titre et résumé, plus les descripteurs exacts. Choisissez la base ERIC avant de coller, dans la recherche avancée par ligne de commande.', bloc: pq },
+    { id: 'psy', name: 'APA PsycInfo', sur: 'Ovid', base: 'Ovid', th: 'apa', ok: stem(1), why: 'un astérisque ne peut pas commencer un mot',
+      where: 'Titre, résumé et concepts clés, plus les descripteurs avec leurs termes plus précis. Dans la recherche avancée d’Ovid, décochez « Map Term to Subject Heading » avant de coller.',
+      bloc: (t, d) => { const l = [...(t.length ? [`(${or(t.map(ovid))}).ti,ab,id.`] : []), ...d.map((x) => `exp ${x}/`)]; return l.length > 1 ? `(${or(l)})` : l[0]; } },
+    { id: 'psy-pq', name: 'APA PsycInfo', sur: 'ProQuest', base: 'ProQuest', th: 'apa', ok: stem(1), why: 'un astérisque ne peut pas commencer un mot',
+      where: 'Titre et résumé, plus les descripteurs exacts. Choisissez la base APA PsycInfo avant de coller, dans la recherche avancée par ligne de commande.', bloc: pq },
+    { id: 'scopus', name: 'Scopus', base: 'Scopus', ok: stem(3), why: 'Scopus demande au moins 3 lettres avant l’astérisque',
+      where: 'Titre, résumé et mots-clés. À coller dans la recherche avancée.', bloc: (t) => (t.length ? `TITLE-ABS-KEY(${or(t.map(q))})` : '') },
+    { id: 'wos', name: 'Web of Science', base: 'Web of Science', ok: stem(3), why: 'Web of Science demande au moins 3 lettres avant l’astérisque',
+      where: 'Titre, résumé et mots-clés, dans Web of Science Core Collection. À coller dans la recherche avancée.', bloc: (t) => (t.length ? `TS=(${or(t.map(q))})` : '') },
+  ];
+  function pq(t, d) { return group([...(t.length ? [`TITLE,ABSTRACT(${or(t.map(q))})`] : []), ...d.map((x) => `SU.EXACT("${x}")`)]); }
+  // Ovid lit une suite de mots comme une expression ; les guillemets ne servent que si un mot est aussi une commande
+  function ovid(t) { return /\b(and|or|not|limit|map|route|scope|tree|use)\b|[^\p{L}\p{N}* ]/iu.test(t) && !t.includes('*') ? `"${t}"` : t; }
+
+  // concepts : [{ name, terms, mesh, eric, apa }], en texte libre (virgules ou retours de ligne)
+  function build(id, concepts) {
+    const b = BASES.find((x) => x.id === id), warn = [], blocs = [], cut = [];
+    concepts.forEach((c, i) => {
+      const all = split(c.terms || ''), t = all.filter(b.ok), out = all.filter((x) => !b.ok(x));
+      const d = b.th ? split(String(c[b.th] || '').replace(/,/g, '\u0001')).map((x) => x.replace(/\u0001\s*/g, ', ').replace(/[*/]/g, '')) : [];
+      if (!all.length && !d.length) return;
+      const name = (c.name || '').trim() || `concept ${i + 1}`;
+      cut.push(...out);
+      if (!t.length && !d.length) { warn.push(`Le concept « ${name} » n’est plus dans cette équation : il ne lui reste aucun terme.`); return; }
+      blocs.push(b.bloc(t, d));
+    });
+    if (cut.length) warn.unshift(`${cut.join(', ')} : ${cut.length > 1 ? 'retirés' : 'retiré'}, car ${b.why}.`);
+    return { text: blocs.filter(Boolean).join(` AND `), warn };
+  }
+  return { BASES, build, split };
+})();
 
 (async () => {
 'use strict';
@@ -743,7 +823,7 @@ const HOME = {
 /* ---------- Données ---------- */
 const demo = HelikeDemo();
 const PREF = 'helike-tableau-de-bord';
-let prefs = { plan: {}, skip: {}, goal: {}, notes: {}, view: 'vue' };
+let prefs = { plan: {}, skip: {}, goal: {}, notes: {}, wit: {}, marks: {}, ps: {}, guide: {}, view: 'vue' };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF) || '{}')); } catch (_) { /* stockage indisponible */ }
 const savePrefs = () => { try { localStorage.setItem(PREF, JSON.stringify(prefs)); } catch (_) { /* idem */ } };
 
@@ -761,7 +841,7 @@ const store = (mode, fn) => new Promise((ok) => {
   } catch (_) { ok(null); }
 });
 
-let entries = [], pins = [], source = { kind: 'demo' }, project = '', eqBase = '', allTodo = false;
+let entries = [], pins = [], source = { kind: 'demo' }, project = '', eqBase = '', allTodo = false, creating = false;
 
 // Mêmes contrôles que la restauration d'une sauvegarde dans l'extension
 function clean(data) {
@@ -781,15 +861,21 @@ function use(data, src, want) {
   project = [want, project, prefs.project, last, names[0]].find((p) => p && names.includes(p)) || want || '';
   render();
 }
-const projects = () => [...new Set([...entries, ...pins].map((x) => x.project).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
-const useDemo = () => use(demo.data, { kind: 'demo' }, demo.project);
-const planOf = () => prefs.plan[project] || (source.kind === 'demo' ? demo.plan : []);
+// projets du journal, et ceux préparés ici avant la première recherche
+const projects = () => [...new Set([...[...entries, ...pins].map((x) => x.project), ...Object.keys(prefs.guide)].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+const useDemo = () => use(demo.data, { kind: 'demo' }, prefs.project in prefs.guide ? prefs.project : demo.project);
+const isDemo = () => source.kind === 'demo' && project === demo.project;
+const planOf = () => prefs.plan[project] || (isDemo() ? demo.plan : []);
 const setPlan = (list) => { prefs.plan[project] = [...new Set(list)]; savePrefs(); render(); };
 const skipOf = () => prefs.skip[project] || [];
 const setSkip = (list) => { prefs.skip[project] = [...new Set(list)]; savePrefs(); render(); };
 // objectif de textes : repère personnel facultatif, jamais repris dans le bilan ni dans l'annexe
-const goalOf = () => (project in prefs.goal ? prefs.goal[project] : source.kind === 'demo' ? demo.goal : 0);
-const noteOf = (day) => ((prefs.notes[project] || {})[day]) ?? (source.kind === 'demo' && day === dayKey(demo.noteDay) ? demo.note : '');
+const goalOf = () => (project in prefs.goal ? prefs.goal[project] : isDemo() ? demo.goal : 0);
+const noteOf = (day) => ((prefs.notes[project] || {})[day]) ?? (isDemo() && day === dayKey(demo.noteDay) ? demo.note : '');
+
+// ce que l'utilisateur ajoute par projet, avec les valeurs du projet d'exemple tant qu'il n'a rien changé
+const mine = (key, vide) => { if (!(project in prefs[key])) { const d = isDemo() ? demo[key] : null; return d ? structuredClone(d) : vide; } return prefs[key][project]; };
+const setMine = (key, v, draw = true) => { prefs[key][project] = v; savePrefs(); if (draw) render(); };
 
 /* ---------- Lecture du projet ---------- */
 const sig = (e) => JSON.stringify([e.platform, e.base, e.equation.trim(), e.filters.filter((f) => !f.dom).map((f) => f.label + '=' + f.value).sort()]);
@@ -1022,17 +1108,277 @@ function bilan(d) {
 }
 
 /* ---------- Affichage ---------- */
-const VIEWS = { vue, equations, seances };
-function show(v) { prefs.view = v; savePrefs(); render(); scrollTo(0, 0); }
+
+/* ---------- Statistiques ---------- */
+const plural = (n, one, many) => (n > 1 ? many : one);
+// colonnes verticales : une valeur par séance ou par année
+function columns(rows, label) {
+  const max = Math.max(1, ...rows.map((r) => r.n));
+  return el('div', 'scroll', el('div', 'cols', ...rows.map((r) => {
+    const bar = el('i'); bar.style.height = r.n / max * 130 + 'px';
+    const c = el('div', 'col', el('b', '', num(r.n)), bar, el('span', '', r.name));
+    c.tabIndex = 0; c.setAttribute('aria-label', `${r.name} : ${label(r.n)}`);
+    if (r.tip) tipFor(c, r.tip);
+    return c;
+  })));
+}
+function stats(d) {
+  if (!d.ps.length) return [el('p', 'empty', 'Les statistiques apparaîtront dès le premier texte épinglé dans Helike.')];
+  const from = (p) => [...new Set(p.sources.map((x) => x.platform).filter(Boolean))];
+  const names = [...new Set([...d.bases.map((b) => b.name), ...d.ps.flatMap(from)])];
+  const rows = names.map((name) => {
+    const ps = d.ps.filter((p) => from(p).includes(name)), only = ps.filter((p) => from(p).length === 1).length;
+    const b = d.bases.find((x) => x.name === name);
+    return { name, b, n: ps.length, only, runs: b ? b.list.length : 0 };
+  }).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'fr'));
+  const max = Math.max(...rows.map((r) => r.n));
+  const orphan = d.ps.filter((p) => !p.sources.length).length, guessed = d.ps.filter((p) => p.sources.some((x) => x.guessed)).length;
+  const baseT = el('table', 'yield', el('thead', '', el('tr', '', el('th', '', 'Base'), el('th', 'w', 'Textes épinglés'), el('th', 'r', 'Trouvés seulement ici'), el('th', 'r', 'Recherches'))),
+    el('tbody', '', ...rows.map((r) => {
+      const track = el('div', 'stack2'); const a = el('i', 'only'), c = el('i', 'also');
+      a.style.width = r.only / max * 100 + '%'; c.style.width = (r.n - r.only) / max * 100 + '%';
+      if (r.only) track.append(a); if (r.n - r.only) track.append(c);
+      const cell = el('div', 'barcell', track, el('b', '', num(r.n)));
+      return el('tr', '', el('td', '', el('div', 'base', JRBadges.platformBadge(r.name, r.b && r.b.icon), el('strong', '', r.name))), el('td', 'w', cell), el('td', 'r', num(r.only)), el('td', 'r', num(r.runs)));
+    })));
+  const sw = (cls, t) => el('span', '', el('i', cls), t);
+  const notes = [orphan ? `${s(orphan, 'texte')} sans provenance connue.` : '', guessed ? `${s(guessed, 'provenance supposée', 'provenances supposées')} par Helike.` : ''].filter(Boolean).join(' ');
+
+  // rendement par équation, relances regroupées
+  const eqs = new Map();
+  d.es.forEach((e) => { const k = sig(e); if (!eqs.has(k)) eqs.set(k, { e, ids: new Set() }); const g = eqs.get(k); g.ids.add(e.id); g.e = e; });
+  const er = [...eqs.values()].map((g) => ({ ...g, n: d.ps.filter((p) => p.sources.some((x) => g.ids.has(x.entryId))).length })).sort((a, b) => b.n - a.n);
+  const good = er.filter((x) => x.n), none = er.length - good.length, m2 = good.length ? good[0].n : 1;
+  const eqList = el('ol', 'eqrank', ...good.slice(0, 8).map((x) => {
+    const bar = el('div', 'bar' + (x.e.final && !x.e.ai ? ' fin' : '')); bar.style.width = x.n / m2 * 100 + '%';
+    return el('li', '', el('div', '', el('strong', '', x.e.platform), x.e.final && !x.e.ai ? el('span', 'fin-l', '  ★ Recherche finale') : null, el('div', '', eqEl(x.e.equation))),
+      el('div', 'num', el('b', '', num(x.n)), el('span', '', plural(x.n, 'texte', 'textes') + (x.e.count ? ` pour ${s(x.e.count, 'résultat')}` : '')), bar));
+  }));
+
+  const perDay = d.days.map((k) => { const ps = d.ps.filter((p) => dayKey(p.createdAt) === k); return { name: fmt(dayDate(k), { day: 'numeric', month: 'short' }), n: ps.length, tip: ps.length ? () => ps.map((p) => el('p', '', p.meta.title)) : null }; });
+  const years = d.ps.map((p) => parseInt(p.meta.year, 10)).filter((y) => y > 1500 && y < 2200), yr = [];
+  if (years.length) {
+    const lo = Math.min(...years), hi = Math.max(...years), step = hi - lo > 60 ? 10 : hi - lo > 11 ? 5 : 1;
+    for (let y = Math.floor(lo / step) * step; y <= hi; y += step) yr.push({ name: step > 1 ? `${y}-${y + step - 1}` : String(y), n: years.filter((v) => v >= y && v < y + step).length });
+  }
+  const jr = new Map(); d.ps.forEach((p) => { const j = p.meta.journal; if (j) jr.set(j, (jr.get(j) || 0) + 1); });
+  const js = [...jr].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'fr')).slice(0, 6);
+  const best = [...rows].sort((a, b) => b.only - a.only)[0];
+  return [
+    el('section', 'st', el('h2', '', 'Ce que rapporte chaque base'),
+      el('p', 'lead', best.only ? `${best.name} a apporté ${s(best.only, 'texte', 'textes')} que vous n’avez ${plural(best.only, 'épinglé', 'épinglés')} nulle part ailleurs.` : 'Chaque texte a été épinglé depuis plusieurs bases.'),
+      el('div', 'scroll', baseT), el('p', 'key', sw('only', 'épinglés depuis cette base seulement'), sw('also', 'épinglés aussi depuis une autre base')), notes ? el('p', 'muted', notes) : null),
+    el('section', 'st', el('h2', '', 'Les équations qui ont mené à des textes'),
+      good.length ? eqList : el('p', 'empty', 'Aucun texte épinglé n’est rattaché à une recherche.'),
+      none ? el('p', 'muted', `${s(none, 'autre équation', 'autres équations')} sans texte épinglé.`) : null),
+    el('section', 'st', el('h2', '', 'Nouveaux textes par séance'), columns(perDay, (n) => s(n, 'texte épinglé', 'textes épinglés')),
+      el('p', 'muted', 'Si le nombre reste bas alors que vous variez les bases et les équations, la recherche approche peut-être de la saturation.')),
+    el('div', 'two', el('section', 'st', el('h2', '', 'Années de publication'), yr.length ? columns(yr, (n) => s(n, 'texte')) : el('p', 'empty', 'Années inconnues.')),
+      el('section', 'st', el('h2', '', 'Revues les plus présentes'), js.length ? el('ul', 'plain', ...js.map(([j, n]) => el('li', '', el('span', '', j), el('b', '', num(n))))) : el('p', 'empty', 'Aucune revue connue.'),
+        el('p', 'muted', 'Utile pour choisir les revues à dépouiller à la main.'))),
+  ];
+}
+
+/* ---------- Vérifications : articles témoins et PRISMA-S ---------- */
+const MARK = { '': ['?', 'pas encore vérifié'], oui: ['✓', 'trouvé'], non: ['✕', 'pas trouvé'], na: ['–', 'absent de cette base'] };
+const NEXT = { '': 'oui', oui: 'non', non: 'na', na: '' };
+const flat = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const doiOf = (t) => ((String(t).match(/10\.\d{4,9}\/\S+/) || [''])[0]).toLowerCase().replace(/[.,;)]+$/, '');
+const pinOfWit = (d, w) => d.ps.find((p) => { const x = doiOf(w.title); return x ? p.meta.doi.toLowerCase() === x : flat(p.meta.title) === flat(w.title); });
+function temoins(d) {
+  const wit = mine('wit', []), marks = mine('marks', {});
+  // une colonne par base classique : sa recherche finale, sinon la dernière lancée
+  const cols = d.bases.filter((b) => b.state !== 'ai' && !skipOf().includes(b.name)).map((b) => ({ b, e: b.fin.at(-1) || b.list.at(-1) }));
+  const state = (w, c) => {
+    const hand = (marks[w.id] || {})[c.e.id]; if (hand !== undefined) return [hand, false];
+    const p = pinOfWit(d, w), ids = c.b.list.filter((e) => sig(e) === sig(c.e)).map((e) => e.id);
+    return p && p.sources.some((x) => !x.guessed && ids.includes(x.entryId)) ? ['oui', true] : ['', false];
+  };
+  const box = el('section', 'st', el('h2', '', 'Articles témoins'), el('p', 'lead', 'Des articles que votre recherche doit absolument retrouver. S’il en manque un, l’équation est sans doute à élargir.'));
+  if (wit.length && cols.length) {
+    const found = wit.filter((w) => cols.some((c) => state(w, c)[0] === 'oui')).length;
+    const score = (c) => { const v = wit.map((w) => state(w, c)[0]).filter((x) => x === 'oui' || x === 'non'); return v.length ? `${v.filter((x) => x === 'oui').length} sur ${v.length}` : '–'; };
+    const rows = wit.map((w) => {
+      const x = btn('x skip', 'Retirer', () => { const m = { ...marks }; delete m[w.id]; prefs.marks[project] = m; setMine('wit', wit.filter((k) => k.id !== w.id)); }); x.setAttribute('aria-label', `Retirer ${w.title}`);
+      const p = pinOfWit(d, w);
+      return el('tr', '', el('td', '', el('div', 'base', el('div', 'nm', p && doiOf(w.title) ? p.meta.title : w.title), x)), ...cols.map((c) => {
+        const [st, auto] = state(w, c), b = btn('mark m-' + (st || 'vide'), MARK[st][0], () => { setMine('marks', { ...marks, [w.id]: { ...marks[w.id], [c.e.id]: NEXT[st] } }); const again = document.getElementById(b.id); if (again) again.focus(); });
+        b.id = `m-${w.id}-${c.e.id}`; b.title = MARK[st][1] + (auto ? ', d’après vos textes épinglés' : ''); b.setAttribute('aria-label', `${w.title}, ${c.b.name} : ${b.title}`);
+        return el('td', '', b);
+      }));
+    });
+    const foot = el('tr', 'foot', el('td', '', 'Trouvés parmi ceux vérifiés'), ...cols.map((c) => el('td', '', score(c))));
+    box.append(el('p', '', el('b', '', `${num(found)} sur ${num(wit.length)}`), ` ${plural(wit.length, 'article témoin retrouvé', 'articles témoins retrouvés')} par au moins une base.`),
+      el('div', 'scroll', el('table', 'wit', el('thead', '', el('tr', '', el('th', '', 'Article'), ...cols.map((c) => el('th', '', c.b.name, el('span', 'tag', c.b.fin.length ? '★ finale' : 'dernière'))))), el('tbody', '', ...rows, foot))),
+      el('p', 'key', ...Object.entries(MARK).map(([k, [c, t]]) => el('span', '', el('span', 'mark m-' + (k || 'vide'), c), ' ' + t))),
+      el('p', 'muted', 'Cliquez sur une case pour changer son état. Pour vérifier, relancez l’équation dans la base en y ajoutant le titre de l’article, avec Helike en pause pour ne pas consigner cet essai.'));
+  } else if (wit.length) box.append(el('ul', 'plain', ...wit.map((w) => el('li', '', w.title))), el('p', 'muted', 'La grille apparaîtra après votre première recherche.'));
+  const inp = Object.assign(el('input'), { type: 'text', id: 'witInput', placeholder: 'Titre ou DOI d’un article clé…', maxLength: 400 }); inp.setAttribute('aria-label', 'Titre ou DOI d’un article témoin'); inp.setAttribute('list', 'witList');
+  const dl = el('datalist', '', ...d.ps.map((p) => Object.assign(el('option'), { value: p.meta.title }))); dl.id = 'witList';
+  const f = el('form', 'addb half', inp, el('button', '', 'Ajouter'), dl);
+  f.addEventListener('submit', (ev) => { ev.preventDefault(); const v = inp.value.trim(); if (!v || wit.some((w) => flat(w.title) === flat(v))) return; setMine('wit', [...wit, { id: 'w' + Date.now().toString(36), title: v }]); $('witInput').focus(); });
+  box.append(f); return box;
+}
+
+// Les 16 éléments de PRISMA-S (Rethlefsen et al., 2021), formulés dans nos mots.
+const PS = [
+  [1, 'Nom des bases', 'Chaque base et la plateforme utilisée.'], [2, 'Bases interrogées ensemble', 'Si une plateforme a cherché dans plusieurs bases à la fois, les nommer toutes.'],
+  [3, 'Registres d’études', 'Les registres consultés, comme ClinicalTrials.gov.'], [4, 'Ressources en ligne et dépouillement', 'Sites, sommaires de revues ou actes parcourus, et comment.'],
+  [5, 'Recherche par citations', 'Références citées ou citantes examinées, et avec quel outil.'], [6, 'Contacts', 'Auteurs ou experts sollicités pour trouver d’autres études.'],
+  [7, 'Autres méthodes', 'Toute autre source ou façon de chercher.'], [8, 'Équations complètes', 'Chaque équation telle qu’elle a été lancée.'],
+  [9, 'Limites et restrictions', 'Les limites appliquées et leur justification, ou l’absence de limites.'], [10, 'Filtres de recherche publiés', 'Les filtres méthodologiques repris d’une publication, avec leur référence.'],
+  [11, 'Travaux antérieurs', 'Les équations reprises ou adaptées d’une autre revue.'], [12, 'Mises à jour', 'Comment la recherche a été actualisée : relances, alertes.'],
+  [13, 'Dates des recherches', 'La date de la dernière recherche dans chaque base.'], [14, 'Révision par les pairs', 'Si quelqu’un, comme un bibliothécaire, a révisé les équations.'],
+  [15, 'Nombre de notices', 'Le nombre de notices de chaque base et de chaque autre source.'], [16, 'Dédoublonnage', 'La méthode et le logiciel utilisés pour retirer les doublons.'],
+];
+function psState(d) {
+  const mineP = mine('ps', {}), fins = d.es.filter((e) => e.final && !e.ai), lim = fins.some((e) => e.filters.length);
+  const ai = d.bases.filter((b) => b.state === 'ai').map((b) => b.name), reg = d.bases.some((b) => b.name === 'ClinicalTrials.gov');
+  return PS.map(([n, name, what]) => {
+    const v = mineP[n] || {}; let auto = null, hint = '';
+    if ([1, 8, 13, 15].includes(n)) {
+      const lack = n === 15 && fins.some((e) => e.count == null);
+      auto = fins.length > 0 && !lack;
+      hint = !fins.length ? 'Choisissez d’abord vos recherches finales dans Helike.' : lack ? 'Une recherche finale n’a pas de nombre de résultats.' : 'Déjà dans l’annexe Helike.';
+    }
+    if (n === 9 && fins.length) hint = lim ? 'Les filtres sont dans l’annexe Helike. Il reste à les justifier.' : 'Aucun filtre dans vos recherches finales : dites-le.';
+    if (n === 7 && ai.length) hint = `Vous avez utilisé ${ai.join(', ')} : à mentionner ici.`;
+    if (n === 3 && reg) hint = 'Vous avez consulté ClinicalTrials.gov : à mentionner ici.';
+    if (n === 12 && X.runs(fins).size && fins.some((f) => d.es.filter((e) => sig(e) === sig(f)).length > 1)) hint = 'Vous avez relancé des recherches finales : les dates sont dans le journal.';
+    return { n, name, what, hint, auto, st: auto !== null ? (auto ? 'fait' : '') : v.st || '', txt: v.txt || '' };
+  });
+}
+function prismas(d) {
+  const list = psState(d), done = list.filter((x) => x.st).length;
+  const setP = (n, patch, draw) => { const all = { ...mine('ps', {}) }; all[n] = { ...all[n], ...patch }; setMine('ps', all, draw); };
+  const bar = el('div', 'meter', el('i')); bar.firstChild.style.width = done / 16 * 100 + '%';
+  const copy = btn('act', 'Copier mes textes', async () => {
+    const L = psState(d).filter((x) => x.txt.trim()).map((x) => `${x.name} : ${x.txt.trim()}`);
+    try { await navigator.clipboard.writeText(L.join('\n')); copy.textContent = L.length ? 'Copié' : 'Rien à copier'; } catch (_) { copy.textContent = 'Copie refusée'; }
+    setTimeout(() => { copy.textContent = 'Copier mes textes'; }, 1800);
+  });
+  const rows = list.map((x) => {
+    const right = el('div', 'psr');
+    if (x.auto !== null) right.append(el('span', x.auto ? 'tag ok' : 'tag warn', x.auto ? '✓ Fait par Helike' : 'À compléter'));
+    else {
+      const sel = el('select', '', ...[['', 'À faire'], ['fait', 'Fait'], ['so', 'Sans objet']].map(([v, t]) => Object.assign(el('option', '', t), { value: v })));
+      sel.value = x.st; sel.id = 'ps-' + x.n; sel.setAttribute('aria-label', `${x.name} : état`);
+      sel.addEventListener('change', () => { setP(x.n, { st: sel.value }); const again = $('ps-' + x.n); if (again) again.focus(); });
+      right.append(sel);
+    }
+    const mid = el('div', '', el('b', '', x.name), el('span', '', x.what), x.hint && x.auto === null ? el('span', 'warm', x.hint) : x.auto === false ? el('span', 'warm', x.hint) : null);
+    if (x.auto === null && x.st !== 'so') {
+      const ta = Object.assign(el('textarea'), { id: 'pst-' + x.n, rows: 1, value: x.txt, placeholder: 'Ce que vous écrirez dans votre méthode…', maxLength: 3000 }); ta.setAttribute('aria-label', `${x.name} : votre texte`);
+      ta.addEventListener('input', () => setP(x.n, { txt: ta.value }, false)); mid.append(ta);
+    }
+    return el('li', x.st ? 'done' : '', el('span', 'n', String(x.n)), mid, right);
+  });
+  const src = Object.assign(el('a', '', 'Rethlefsen et al., 2021'), { href: 'https://doi.org/10.1186/s13643-020-01542-z', target: '_blank', rel: 'noopener' });
+  return el('section', 'st', el('div', 'sth', el('h2', '', 'Prêt pour PRISMA-S'), copy), el('p', 'lead', `${done} éléments sur 16 réglés.`), bar, el('ol', 'ps', ...rows),
+    el('p', 'muted', 'D’après PRISMA-S (', src, '). Les descriptions sont résumées : consultez la source avant de remettre votre revue.'));
+}
+const verif = (d) => [temoins(d), prismas(d)];
+
+/* ---------- Préparation d'une recherche ---------- */
+const SY = HelikeSyntaxe, TH = { mesh: ['MeSH', 'https://www.ncbi.nlm.nih.gov/mesh/'], eric: ['ERIC', 'https://eric.ed.gov/?ti=all'], apa: ['APA', null] };
+const newGuide = () => ({ q: '', bases: ['pubmed', 'eric', 'psy', 'scopus', 'wos'], own: {}, concepts: [{}, {}] });
+function prepa(d) {
+  if (creating) {
+    const inp = Object.assign(el('input'), { type: 'text', id: 'newName', maxLength: 200, placeholder: 'Nom du projet' }); inp.setAttribute('aria-label', 'Nom du projet');
+    const f = el('form', 'addb half', inp, el('button', '', 'Commencer'));
+    f.addEventListener('submit', (ev) => {
+      ev.preventDefault(); const v = inp.value.replace(/\s+/g, ' ').trim(); if (!v || v === '__proto__') return;
+      if (!projects().includes(v)) prefs.guide[v] = newGuide();
+      project = prefs.project = v; creating = false; eqBase = ''; savePrefs(); render(); const q = $('gQ'); if (q) q.focus();
+    });
+    return [el('p', 'lead', 'Donnez-lui le même nom que votre projet dans Helike : vos recherches viendront s’y ranger quand vous ouvrirez votre sauvegarde.'), f, btn('link', 'Annuler', () => { creating = false; render(); })];
+  }
+  const g = mine('guide', newGuide()), keep = (draw = false) => setMine('guide', g, draw);
+  const step = (n, title, ...kids) => el('section', 'st step', el('h2', '', el('span', 'n', String(n)), title), ...kids);
+  const field = (label, node, cls) => { const l = el('label', cls || '', el('span', '', label), node); return l; };
+
+  const q = Object.assign(el('textarea'), { id: 'gQ', rows: 2, value: g.q, maxLength: 1000, placeholder: 'ex. Quel est l’effet de… sur… chez… ?' }); q.setAttribute('aria-label', 'Question de recherche');
+  q.addEventListener('input', () => { g.q = q.value; keep(); });
+
+  const eqs = el('div', 'eqs');
+  const drawEqs = () => eqs.replaceChildren(...(g.bases.length ? SY.BASES.filter((b) => g.bases.includes(b.id)).map(card) : [el('p', 'empty', 'Cochez au moins une base.')]));
+  const lang = el('p', 'muted', 'Ces bases sont surtout en anglais : écrivez vos termes en anglais.');
+  const cards = g.concepts.map((c, i) => {
+    const inp = (k, tag, ph, label) => {
+      const n = Object.assign(el(tag), { value: c[k] || '', placeholder: ph, maxLength: 3000, id: `c${i}-${k}` });
+      if (tag === 'textarea') n.rows = 3; else n.type = 'text'; n.setAttribute('aria-label', `Concept ${i + 1}, ${label}`);
+      n.addEventListener('input', () => { c[k] = n.value; keep(); drawEqs(); }); return n;
+    };
+    const th = Object.entries(TH).filter(([k]) => SY.BASES.some((b) => b.th === k && g.bases.includes(b.id)));
+    const head = el('div', 'ch', inp('name', 'input', `Concept ${i + 1}`, 'nom'));
+    if (g.concepts.length > 1) { const x = btn('x skip', 'Retirer', () => { g.concepts.splice(i, 1); keep(true); }); x.setAttribute('aria-label', `Retirer le concept ${i + 1}`); head.append(x); }
+    return el('div', 'concept', head, field('Termes et synonymes, séparés par des virgules', inp('terms', 'textarea', 'sleep quality, insomnia, sleep depriv*', 'termes')),
+      th.length ? el('p', 'thl', 'Descripteurs, à vérifier dans le thésaurus') : null,
+      ...th.map(([k, [name, url]]) => el('div', 'th', field(name, inp(k, 'input', 'facultatif ; séparés par ;', 'descripteurs ' + name)), url ? Object.assign(el('a', '', 'Chercher'), { href: url, target: '_blank', rel: 'noopener', ariaLabel: `Chercher dans le thésaurus ${name}` }) : null)));
+  });
+  const add = btn('act', 'Ajouter un concept', () => { g.concepts.push({}); keep(true); const n = $(`c${g.concepts.length - 1}-name`); if (n) n.focus(); });
+
+  const picks = el('div', 'picks', ...SY.BASES.map((b) => {
+    const c = Object.assign(el('input'), { type: 'checkbox', checked: g.bases.includes(b.id), id: 'pick-' + b.id });
+    c.addEventListener('change', () => {
+      g.bases = c.checked ? [...g.bases, b.id] : g.bases.filter((x) => x !== b.id);
+      keep(true); $('pick-' + b.id).focus();
+    });
+    return el('label', '', c, JRBadges.platformBadge(b.base), el('span', '', b.name, b.sur ? el('em', '', ' sur ' + b.sur) : null));
+  }));
+  // les bases cochées qui manquent à la liste suivie dans la vue d'ensemble
+  const want = [...new Set(SY.BASES.filter((b) => g.bases.includes(b.id)).map((b) => b.base))].filter((n) => !d.listed.some((b) => b.name === n));
+  const follow = want.length ? btn('act', `Suivre ${want.length > 1 ? 'ces bases' : 'cette base'} dans la vue d’ensemble`, () => { prefs.skip[project] = skipOf().filter((n) => !want.includes(n)); setPlan([...planOf(), ...want]); }) : null;
+
+  function card(b) {
+    const r = SY.build(b.id, g.concepts), own = typeof g.own[b.id] === 'string', now = () => (typeof g.own[b.id] === 'string' ? g.own[b.id] : r.text);
+    const box = el('div', 'eqt', now() ? eqEl(now()) : el('span', 'empty', 'Écrivez d’abord vos termes.'));
+    const copy = btn('act main-act', 'Copier', async () => {
+      try { await navigator.clipboard.writeText(now()); copy.textContent = 'Copié'; } catch (_) { copy.textContent = 'Copie refusée'; }
+      setTimeout(() => { copy.textContent = 'Copier'; }, 1800);
+    });
+    copy.disabled = !now(); copy.setAttribute('aria-label', `Copier l’équation pour ${b.name}`);
+    const edit = btn('act', 'Modifier', () => {
+      const ta = Object.assign(el('textarea'), { value: now(), maxLength: 20000, rows: 4 }); ta.setAttribute('aria-label', `Équation pour ${b.name}`);
+      ta.addEventListener('input', () => { g.own[b.id] = ta.value; keep(); });
+      box.replaceChildren(ta); ta.focus(); edit.replaceWith(btn('act', 'Terminé', drawEqs));
+    });
+    const go = HOME[b.base] ? Object.assign(el('a', 'act', 'Ouvrir la base'), { href: HOME[b.base], target: '_blank', rel: 'noopener' }) : null;
+    return el('article', 'eqc', el('div', 'eqh', JRBadges.platformBadge(b.base), el('strong', '', b.name), b.sur ? el('span', 'muted', 'syntaxe de ' + b.sur) : null, el('div', 'eqa', edit, go, copy)), box,
+      own ? el('p', 'warm', 'Modifiée à la main : elle ne suit plus vos concepts. ', btn('link', 'Reprendre l’équation proposée', () => { delete g.own[b.id]; keep(); drawEqs(); })) : null,
+      ...(own ? [] : r.warn.map((w) => el('p', 'warm', w))), el('p', 'muted', b.where));
+  }
+  drawEqs();
+  const goal = Object.assign(el('input'), { type: 'number', min: 0, max: 100000, value: goalOf() || '', placeholder: 'ex. 40', id: 'gGoal' });
+  goal.addEventListener('input', () => { prefs.goal[project] = Math.max(0, Math.min(100000, Math.round(Number(goal.value) || 0))); savePrefs(); });
+  const nw = mine('wit', []).length;
+  return [
+    step(1, 'Votre question', q),
+    step(2, 'Vos concepts', el('p', 'lead', 'Un concept par idée de la question. Dans un concept, les termes sont reliés par OR ; les concepts sont reliés par AND.'), lang, el('div', 'concepts', ...cards), add),
+    step(3, 'Vos bases', picks, follow),
+    step(4, 'Vos équations', el('p', 'lead', 'Copiez, collez dans la base, lancez : Helike consigne la recherche. Relisez toujours l’équation avant de vous y fier.'), eqs),
+    step(5, 'Vos repères', el('div', 'marks5', field('Nombre de textes visé (facultatif)', goal), el('div', '', el('span', '', nw ? s(nw, 'article témoin', 'articles témoins') : 'Aucun article témoin'), btn('act', nw ? 'Voir' : 'En ajouter', () => { show('verif'); $('witInput').focus(); })))),
+    ...(project in prefs.guide && !d.es.length && !d.ps.length ? [btn('link', 'Supprimer cette préparation…', function () {
+      const yes = btn('act danger', 'Supprimer', () => { KEYS.forEach((k) => delete prefs[k][project]); prefs.project = project = ''; savePrefs(); if (source.kind === 'demo') useDemo(); else { project = projects()[0] || ''; render(); } });
+      this.replaceWith(el('p', '', `Supprimer « ${project} » et tout ce que vous y avez écrit ? `, yes, ' ', btn('act', 'Annuler', render))); yes.focus();
+    })] : []),
+  ];
+}
+
+const VIEWS = { vue, prepa, equations, seances, stats, verif };
+function show(v) { creating = false; prefs.view = v; savePrefs(); render(); scrollTo(0, 0); }
 function render() {
   const d = read(), v = VIEWS[prefs.view] ? prefs.view : 'vue';
   document.querySelectorAll('.tabs button').forEach((b) => { b.classList.toggle('on', b.dataset.view === v); b.setAttribute('aria-selected', String(b.dataset.view === v)); });
-  $('title').textContent = project || 'Aucun projet';
+  $('title').textContent = creating ? 'Nouvelle recherche' : project || 'Aucun projet';
   $('sub').textContent = d.days.length ? `Recherche commencée le ${long(dayDate(d.days[0]))}, ${s(d.days.length, 'séance')}, dernière ${ago(dayDate(d.days.at(-1)).toISOString())}` : 'Aucune recherche consignée pour l’instant';
+  if (creating) $('sub').textContent = '';
+  $('newBtn').hidden = $('copyBtn').hidden = creating;
   const ns = projects(), sel = $('project');
   sel.hidden = ns.length < 2; sel.replaceChildren(...ns.map((n) => Object.assign(el('option', '', n), { value: n }))); sel.value = project;
   const st = $('srcText'), b = (t) => el('b', '', t);
-  if (source.kind === 'demo') st.replaceChildren(b('Projet d’exemple'), 'Nombres de résultats inventés. Pour voir vos recherches : dans le journal Helike, cliquez sur Sauvegarde, puis ouvrez ici le fichier obtenu.');
+  if (source.kind === 'demo' && !isDemo()) st.replaceChildren(b('Recherche en préparation'), 'Après vos premières recherches, cliquez sur Sauvegarde dans le journal Helike et ouvrez ici le fichier obtenu.');
+  else if (source.kind === 'demo') st.replaceChildren(b('Projet d’exemple'), 'Nombres de résultats inventés. Pour voir vos recherches : dans le journal Helike, cliquez sur Sauvegarde, puis ouvrez ici le fichier obtenu.');
   else if (source.kind === 'live') st.replaceChildren(el('b', '', el('span', 'live-dot'), 'Relié à Helike'), 'Mis à jour à chaque recherche.');
   else st.replaceChildren(b('Sauvegarde ouverte'), `${source.name}, ouverte le ${long(source.at)}. Rien ne quitte cet ordinateur.`);
   $('openBtn').hidden = source.kind === 'live'; $('resetBtn').hidden = source.kind !== 'file';
@@ -1040,11 +1386,39 @@ function render() {
 }
 const say = (t) => { $('msg').textContent = t; $('msg').hidden = !t; };
 
+// Ajouts faits ici (notes, listes, témoins, PRISMA-S) : un fichier à part, car la sauvegarde Helike ne les contient pas
+const KEYS = ['plan', 'skip', 'goal', 'notes', 'wit', 'marks', 'ps', 'guide'];
+const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+const text = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+const OK = {
+  plan: (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').map((x) => x.slice(0, 100)).slice(0, 300) : []),
+  goal: (v) => Math.max(0, Math.min(100000, Math.round(Number(v) || 0))),
+  notes: (v) => Object.fromEntries(Object.entries(obj(v)).map(([k, x]) => [k, text(x, 5000)])),
+  wit: (v) => (Array.isArray(v) ? v.map(obj).filter((w) => typeof w.id === 'string' && text(w.title, 400)).map((w) => ({ id: w.id.slice(0, 40), title: text(w.title, 400) })).slice(0, 200) : []),
+  marks: (v) => Object.fromEntries(Object.entries(obj(v)).map(([k, x]) => [k, Object.fromEntries(Object.entries(obj(x)).filter(([, m]) => typeof m === 'string' && Object.hasOwn(MARK, m)))])),
+  ps: (v) => Object.fromEntries(PS.map(([n]) => [n, obj(obj(v)[n])]).map(([n, x]) => [n, { st: ['fait', 'so'].includes(x.st) ? x.st : '', txt: text(x.txt, 3000) }])),
+};
+OK.skip = OK.plan;
+OK.guide = (v) => {
+  const g = obj(v), ids = SY.BASES.map((b) => b.id), c = (Array.isArray(g.concepts) ? g.concepts : []).map(obj).slice(0, 30);
+  return { q: text(g.q, 1000), bases: ids.filter((i) => Array.isArray(g.bases) && g.bases.includes(i)), own: Object.fromEntries(ids.filter((i) => typeof obj(g.own)[i] === 'string').map((i) => [i, text(g.own[i], 20000)])),
+    concepts: (c.length ? c : [{}, {}]).map((x) => Object.fromEntries(['name', 'terms', 'mesh', 'eric', 'apa'].map((k) => [k, text(x[k], 3000)]))) };
+};
+function restore(data) {
+  for (const k of KEYS) for (const [name, v] of Object.entries(obj(obj(data.prefs)[k]))) if (name !== '__proto__') prefs[k][name] = OK[k](v);
+  savePrefs(); render(); say('Vos ajouts ont été repris.');
+}
+$('keepBtn').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ format: 'helike-tableau', version: 1, prefs: Object.fromEntries(KEYS.map((k) => [k, prefs[k]])) }, null, 2)], { type: 'application/json' }));
+  const a = Object.assign(el('a'), { href: url, download: `helike-tableau-${dayKey(new Date())}.json` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
 async function openFile(f) {
   if (!f) return;
   say('');
   try {
     const data = JSON.parse(await f.text());
+    if (data && data.format === 'helike-tableau') { restore(data); return; }
     use(data, { kind: 'file', name: f.name, at: new Date().toISOString() });
     await store('readwrite', (o) => o.put({ data: { entries, pins }, source }, 'sauvegarde'));
   } catch (_) { say('Ce fichier n’est pas une sauvegarde Helike lisible. Dans le journal Helike, utilisez le bouton Sauvegarde, puis ouvrez ici le fichier .json obtenu.'); }
@@ -1052,7 +1426,8 @@ async function openFile(f) {
 $('openBtn').addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', (ev) => { openFile(ev.target.files[0]); ev.target.value = ''; });
 $('resetBtn').addEventListener('click', async () => { await store('readwrite', (o) => o.delete('sauvegarde')); project = ''; useDemo(); });
-$('project').addEventListener('change', (ev) => { project = ev.target.value; prefs.project = project; eqBase = ''; allTodo = false; savePrefs(); render(); });
+$('newBtn').addEventListener('click', () => { prefs.view = 'prepa'; creating = true; render(); scrollTo(0, 0); $('newName').focus(); });
+$('project').addEventListener('change', (ev) => { creating = false; project = ev.target.value; prefs.project = project; eqBase = ''; allTodo = false; savePrefs(); render(); });
 $('copyBtn').addEventListener('click', async () => {
   const c = $('copyBtn');
   try { await navigator.clipboard.writeText(bilan(read())); c.textContent = 'Bilan copié'; } catch (_) { c.textContent = 'Copie refusée'; }
@@ -1071,7 +1446,7 @@ addEventListener('drop', (ev) => { if (!files(ev)) return; ev.preventDefault(); 
 addEventListener('message', (ev) => {
   if (ev.source !== window || ev.origin !== location.origin || !ev.data || ev.data.type !== 'helike:journal') return;
   // ne pas redessiner sous les doigts de quelqu'un qui écrit une note
-  const typing = document.activeElement && /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName);
+  const typing = document.activeElement && /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName);
   const go = () => { try { use(ev.data, { kind: 'live' }, source.kind === 'live' ? project : ev.data.project); } catch (_) { /* message illisible */ } };
   if (typing) document.activeElement.addEventListener('blur', go, { once: true }); else go();
 });
