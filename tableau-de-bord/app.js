@@ -717,7 +717,8 @@ globalThis.HelikeDemo = () => {
     plan: ['Érudit', 'Cairn.info', 'ERIC.ed.gov (IES)', 'PubMed', 'ProQuest', 'APA PsycNet', 'Web of Science', 'theses.fr'],
     goal: 20,
     guide: {
-      q: 'Quel est le lien entre le sommeil et la réussite scolaire chez les adolescents ?', bases: ['pubmed', 'eric', 'psy', 'scopus', 'wos'], own: {},
+      q: 'Quel est le lien entre le sommeil et la réussite scolaire ?',
+      qs: [{ q: 'Quel est le lien entre le sommeil et la réussite scolaire chez les adolescents ?', at: at(61, 15, 20), why: 'Les études sur les adolescents sont les plus nombreuses.' }], bases: ['pubmed', 'eric', 'psy', 'scopus', 'wos'], own: {},
       concepts: [
         { name: 'Sommeil', terms: 'sleep quality, sleep duration, sleep depriv*, insomnia', mesh: 'Sleep', eric: 'Sleep', apa: 'Sleep' },
         { name: 'Réussite scolaire', terms: 'academic achievement, academic performance, school performance', mesh: 'Academic Performance', eric: 'Academic Achievement', apa: 'Academic Achievement' },
@@ -976,7 +977,7 @@ const planOf = () => prefs.plan[project] || (isDemo() ? demo.plan : []);
 const setPlan = (list) => { prefs.plan[project] = [...new Set(list)]; savePrefs(); render(); };
 const skipOf = () => prefs.skip[project] || [];
 const setSkip = (list) => { prefs.skip[project] = [...new Set(list)]; savePrefs(); render(); };
-// objectif de textes : repère personnel facultatif, jamais repris dans le bilan ni dans l'annexe
+// objectif de textes : repère personnel facultatif, jamais repris dans l'annexe
 const goalOf = () => (project in prefs.goal ? prefs.goal[project] : isDemo() ? demo.goal : 0);
 const noteOf = (day) => ((prefs.notes[project] || {})[day]) ?? (isDemo() && day === dayKey(demo.noteDay) ? demo.note : '');
 
@@ -1017,7 +1018,7 @@ function read() {
 }
 
 function todo(d) {
-  const out = [], go = (b) => btn('act', 'Voir les équations', () => { eqBase = b; show('equations'); });
+  const out = [], go = (b) => btn('act', 'Voir l’historique', () => { eqBase = b; show('equations'); });
   const said = new Set(); // une recherche lancée dans plusieurs bases n'est rappelée qu'une fois
   d.listed.filter((b) => b.state === 'old').forEach((b) => b.old.forEach((f) => {
     if (said.has(f)) return; said.add(f);
@@ -1038,7 +1039,11 @@ const STATE = {
   ok: ['ok', 'Recherche finale choisie'], old: ['warn', 'Recherche finale à relancer'], open: ['warn', 'Recherche finale à choisir'],
   plan: ['', 'À consulter'], ai: ['', 'Outil IA, hors du total'],
 };
-const badge = (b) => JRBadges.platformBadge(b.pf || b.name, b.icon);
+// Icône officielle : celle que l'extension a gardée de votre passage sur le site, tous projets confondus. Helike n'en fournit aucune
+// (ce sont des marques, et plusieurs éditeurs exigent une autorisation écrite) : une base jamais visitée garde sa pastille.
+const iconOf = (platform) => (entries.find((e) => e.icon && e.platform === platform) || {}).icon || '';
+const logo = (platform) => JRBadges.platformBadge(platform, iconOf(platform));
+const badge = (b) => JRBadges.platformBadge(b.pf || b.name, b.icon || iconOf(b.pf || b.name));
 const where = (n) => { const l = LI.on(n); return l.length ? 'sur ' + (l.length > 1 ? l.slice(0, -1).join(', ') + ' ou ' + l.at(-1) : l[0]) : ''; };
 const eqEl = (text) => el('span', 'eq', ...JREquation.eqNodes(text));
 
@@ -1056,6 +1061,21 @@ function tipFor(node, build) {
 
 // Partir d'une liste par discipline (vue d'ensemble et préparation)
 const KNOWN = [...new Set([...LI.names, ...PLATFORMS])].sort((a, b) => a.localeCompare(b, 'fr'));
+// Ajouter une base par son nom
+function addForm(d) {
+  const inp = Object.assign(el('input'), { type: 'text', id: 'planInput', placeholder: 'Ajouter une base…' });
+  inp.setAttribute('list', 'pfList'); inp.setAttribute('aria-label', 'Ajouter une base à consulter');
+  const form = el('form', 'addb', inp, el('button', '', 'Ajouter'), el('datalist', ''));
+  form.lastChild.id = 'pfList'; form.lastChild.append(...KNOWN.filter((p) => !d.listed.some((b) => b.name === p)).map((p) => Object.assign(el('option'), { value: p })));
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const v = inp.value.trim().slice(0, 100); if (!v) return;
+    const name = KNOWN.find((p) => p.toLowerCase() === v.toLowerCase()) || v;
+    if (skipOf().includes(name)) prefs.skip[project] = skipOf().filter((k) => k !== name);
+    setPlan([...planOf(), name]); $('planInput').focus();
+  });
+  return form;
+}
 function discBox(d) {
   const listed = [...d.listed.map((b) => b.name), ...planOf()], D = LI.D[disc];
   const sel = el('select', '', Object.assign(el('option', '', 'Partir d’une discipline…'), { value: -1 }), ...LI.D.map((x, i) => [x, i]).sort((a, b) => a[0].name.localeCompare(b[0].name, 'fr')).map(([x, i]) => Object.assign(el('option', '', x.name), { value: i })));
@@ -1080,6 +1100,46 @@ function discBox(d) {
   return box;
 }
 
+// Question de recherche : modifiable en cours de route, chaque version gardée avec sa date (guide.q au départ, puis guide.qs)
+let asking = false;
+const askOf = (g) => (g ? (g.qs && g.qs.length ? g.qs.at(-1).q : g.q.trim()) : '');
+function question(d) {
+  const g = guideOf(), cur = askOf(g), old = g && g.qs ? g.qs : [];
+  if (!asking) {
+    const open = () => { asking = true; render(); $('askQ').focus(); };
+    if (!cur) return btn('link ask0', '✎ Ajouter votre question de recherche', open);
+    const pen = btn('x pen', '✎', open); pen.title = 'Affiner la question'; pen.setAttribute('aria-label', 'Affiner la question de recherche');
+    const first = g.go || (d.es[0] || {}).createdAt, all = [{ q: g.q.trim(), at: first }, ...old].reverse();
+    return el('div', 'ask', el('div', 'askl', el('p', '', cur), pen), old.length ? el('details', '', el('summary', '', `Affinée ${s(old.length, 'fois', 'fois')}, voir les versions`),
+      el('ol', '', ...all.map((v, i) => el('li', i ? '' : 'now', el('span', 'muted', (v.at ? long(new Date(v.at)) : 'Au départ') + (i === all.length - 1 ? ', question de départ' : i ? '' : ', version actuelle')), el('p', '', v.q), v.why ? el('p', 'muted', v.why) : null)))) : null);
+  }
+  const q = Object.assign(el('textarea'), { id: 'askQ', rows: 2, value: cur, maxLength: 1000 }); q.setAttribute('aria-label', 'Question de recherche');
+  const why = Object.assign(el('input'), { type: 'text', id: 'askWhy', maxLength: 300, placeholder: 'Pourquoi ce changement ? (facultatif)' }); why.setAttribute('aria-label', 'Pourquoi ce changement ?');
+  const close = () => { asking = false; render(); };
+  const save = (fix) => {
+    const v = q.value.trim(), x = structuredClone(g || newGuide()); if (!v || v === cur) return close();
+    if (!cur) x.q = v; else if (!fix) x.qs = [...(x.qs || []), { q: v, at: new Date().toISOString(), why: why.value.trim() }]; else if (old.length) x.qs.at(-1).q = v; else x.q = v;
+    if (!x.go) x.go = (d.es[0] || d.ps[0] || { createdAt: new Date().toISOString() }).createdAt;
+    asking = false; setMine('guide', x);
+  };
+  return el('div', 'ask', q, cur ? why : null, el('div', 'disca', btn('act main-act', cur ? 'Garder comme nouvelle version' : 'Enregistrer', () => save(false)), cur ? btn('act', 'Simple correction', () => save(true)) : null, btn('act', 'Annuler', close)),
+    cur ? el('p', 'muted', 'La nouvelle version s’ajoute à l’historique. Une simple correction, comme une faute de frappe, remplace le texte sans laisser de trace.') : null);
+}
+
+// Menu « ⋯ » d'une ligne : un seul choix pour l'instant
+let asideOpen = false;
+function dots(name) {
+  const b = btn('dots', '⋯'), m = el('div', 'menu', btn('', 'Écarter cette base', () => { m.hidePopover(); asideOpen = false; setSkip([...skipOf(), name]); document.querySelector('.aside summary')?.focus(); }));
+  m.popover = 'auto'; b.popoverTargetElement = m; b.title = 'Options'; b.setAttribute('aria-label', `Options pour ${name}`);
+  const close = () => m.hidePopover();
+  m.addEventListener('toggle', (ev) => {
+    if (ev.newState !== 'open') { removeEventListener('scroll', close, true); return; }
+    const r = b.getBoundingClientRect(), below = r.bottom + 4 + m.offsetHeight < innerHeight;
+    m.style.left = Math.max(8, r.right - m.offsetWidth) + 'px'; m.style.top = (below ? r.bottom + 4 : r.top - 4 - m.offsetHeight) + 'px'; m.classList.add('on');
+    m.firstChild.focus({ preventScroll: true }); addEventListener('scroll', close, true);
+  });
+  return el('div', '', b, m);
+}
 function vue(d) {
   const fresh = d.ps.filter((p) => !p.exportedAt).length, n = d.listed.length, goal = goalOf();
   const pct = (x, of) => (of ? Math.floor(x / of * 100) : 0);
@@ -1106,66 +1166,48 @@ function vue(d) {
 
   const items = todo(d), cut = allTodo ? items : items.slice(0, 5);
   const left = el('div', '', el('h2', '', 'À faire ensuite'),
-    items.length ? el('ul', 'todo', ...cut.map(([t, why, a]) => el('li', '', el('div', '', el('b', '', t), el('span', '', why)), a))) : el('p', 'empty', 'Rien en attente : chaque base consultée a une recherche finale récente.'));
+    items.length ? el('ul', 'todo', ...cut.map(([t, why, a]) => el('li', '', el('div', '', el('b', '', t), el('span', '', why)), a))) : el('p', 'empty', !d.es.length ? 'Ouvrez une première base et lancez-y votre équation : Helike consigne la recherche.' : 'Rien en attente : chaque base consultée a une recherche finale récente.'));
   if (items.length > cut.length) left.append(btn('more', `Voir ${s(items.length - cut.length, 'autre')}`, () => { allTodo = true; render(); }));
   // Bases à consulter : la liste que l'utilisateur compose
   const wait = el('div', 'wait', el('h2', '', 'Bases à consulter'));
+  const gd = guideOf();
   if (d.waiting.length) wait.append(el('ul', '', ...d.waiting.map((b) => {
     const x = btn('x', '✕', () => setPlan(planOf().filter((k) => k !== b.name))); x.title = 'Retirer de la liste'; x.setAttribute('aria-label', `Retirer ${b.name} de la liste`);
+    const eq = gd && eqFor(b.name) ? pickOf(gd, [b.name]).find((y) => eqText(gd, y)) : null;
     const home = HOME[b.name] || (LI.on(b.name).length === 1 || ['ERIC', 'MEDLINE'].includes(b.name) ? HOME[LI.on(b.name)[0]] : null);
     const go = home ? Object.assign(el('a', 'act', 'Ouvrir'), { href: home, target: '_blank', rel: 'noopener' }) : null;
-    return el('li', '', badge(b), el('div', 'nm', el('strong', '', b.name), where(b.name) ? el('span', 'tag', where(b.name)) : null), go, x);
+    return el('li', '', badge(b), el('div', 'nm', el('strong', '', b.name), where(b.name) ? el('span', 'tag', where(b.name)) : null, eq ? copyBtn('link', 'Copier l’équation' + (eq.sur ? ` (${eq.sur})` : ''), eqText(gd, eq), b.name) : null), go, x);
   })));
   else wait.append(el('p', 'empty', n ? 'Toutes les bases de votre liste ont été consultées.' : 'Ajoutez les bases que vous comptez consulter pour suivre votre progression.'));
-  const inp = Object.assign(el('input'), { type: 'text', id: 'planInput', placeholder: 'Ajouter une base…' });
-  inp.setAttribute('list', 'pfList'); inp.setAttribute('aria-label', 'Ajouter une base à consulter');
-  const form = el('form', 'addb', inp, el('button', '', 'Ajouter'), el('datalist', ''));
-  form.lastChild.id = 'pfList'; form.lastChild.append(...KNOWN.filter((p) => !d.listed.some((b) => b.name === p)).map((p) => Object.assign(el('option'), { value: p })));
-  form.addEventListener('submit', (ev) => {
-    ev.preventDefault();
-    const v = inp.value.trim().slice(0, 100); if (!v) return;
-    const name = KNOWN.find((p) => p.toLowerCase() === v.toLowerCase()) || v;
-    if (skipOf().includes(name)) prefs.skip[project] = skipOf().filter((k) => k !== name);
-    setPlan([...planOf(), name]); $('planInput').focus();
-  });
-  wait.append(form, discBox(d));
+  wait.append(addForm(d), discBox(d));
   const day = d.days.at(-1), right = el('div', 'last');
   if (day) {
     const es = d.es.filter((e) => dayKey(e.createdAt) === day), n = noteOf(day);
     right.append(el('h2', '', 'Dernière séance'),
       el('p', 'muted', `${long(dayDate(day))}, ${ago(dayDate(day).toISOString())}. ${[...new Set(es.map((e) => e.platform))].join(', ')}`),
       el('p', n ? 'n' : 'empty', n || 'Aucune note pour la prochaine fois.'),
-      btn('act', n ? 'Modifier la note' : 'Écrire une note', () => { show('seances'); const t = document.querySelector('.sess textarea'); if (t) t.focus(); }));
+      btn('act', n ? 'Modifier la note' : 'Écrire une note', () => { sess = { project, day, month: monthOf(day) }; eqBase = ''; show('equations'); const t = document.querySelector('.sess textarea'); if (t) t.focus(); }));
   }
 
-  // Bases × séances
-  const yr = new Set(d.days.map((x) => x.slice(0, 4))).size > 1;
-  const head = el('tr', '', el('th', '', 'Base'), ...d.days.map((x) => el('th', '', fmt(dayDate(x), { day: 'numeric', month: 'short', ...(yr ? { year: '2-digit' } : {}) }))), el('th', 'r', 'Notices'), el('th', 'r', 'Textes'));
-  const rows = d.bases.map((b) => {
-    const [cls, label] = skipOf().includes(b.name) ? ['', 'Hors de votre liste'] : STATE[b.state];
+  // Une ligne par base ; le détail par date est dans Historique. Les bases écartées sont rangées sous le tableau
+  const offs = d.bases.filter((b) => b.state !== 'ai' && skipOf().includes(b.name)), kept = d.bases.filter((b) => !offs.includes(b));
+  const head = el('tr', '', el('th', '', 'Base'), el('th', 'r', 'Recherches'), el('th', 'r when', 'Dernière'), el('th', 'r', 'Notices'), el('th', 'r', 'Textes'), el('th', 'dotc'));
+  const rows = kept.map((b) => {
+    const [cls, label] = STATE[b.state];
     const first = el('div', 'base', badge(b), el('div', 'nm', el('strong', '', b.name), el('span', 'tag ' + cls, label)));
-    if (b.state !== 'ai') {
-      const off = skipOf().includes(b.name);
-      const x = btn('x skip', off ? 'Remettre' : 'Écarter', () => setSkip(off ? skipOf().filter((k) => k !== b.name) : [...skipOf(), b.name]));
-      x.title = off ? 'Compter de nouveau cette base' : 'Ne pas compter cette base dans la progression'; x.setAttribute('aria-label', `${x.title} : ${b.name}`); first.append(x);
-    }
-    return el('tr', skipOf().includes(b.name) ? 'plan' : '', el('td', '', first), ...d.days.map((x) => {
-      const es = b.list.filter((e) => dayKey(e.createdAt) === x), td = el('td');
-      if (!es.length) return td;
-      const fin = es.some((e) => e.final && !e.ai);
-      const c = btn('cell' + (fin ? ' fin' : es.every((e) => e.ai) ? ' ai' : ''), (fin ? '★ ' : '') + es.length, () => { eqBase = b.name; $('tip').hidden = true; show('equations'); });
-      c.setAttribute('aria-label', `${b.name}, ${long(dayDate(x))} : ${s(es.length, 'recherche')}${fin ? ', dont la recherche finale' : ''}`);
-      tipFor(c, () => es.map((e) => el('p', '', e.final ? '★ ' : '', eqEl(e.equation), el('span', 'muted', '  ' + (e.ai ? 'outil IA' : e.count == null ? 'nombre inconnu' : s(e.count, 'résultat'))))));
-      td.append(c); return td;
-    }), el('td', 'r', b.count == null ? '–' : num(b.count) + (b.approx ? ' env.' : '') + (b.shared ? ' *' : '')), el('td', 'r', b.pins ? num(b.pins) : '–'));
+    const go = btn('num', num(b.list.length), () => { eqBase = b.name; show('equations'); }); go.title = 'Voir l’historique'; go.setAttribute('aria-label', `${b.name} : ${s(b.list.length, 'recherche')}, voir l’historique`);
+    const last = new Date(b.list.at(-1).createdAt);
+    return el('tr', '', el('td', '', first), el('td', 'r', go), el('td', 'r when', fmt(last, { day: 'numeric', month: 'short', ...(last.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) })),      el('td', 'r', b.count == null ? '–' : num(b.count) + (b.approx ? ' env.' : '') + (b.shared ? ' *' : '')), el('td', 'r', b.pins ? num(b.pins) : '–'), el('td', 'dotc', b.state === 'ai' ? null : dots(b.name)));
   });
   const sc = el('div', 'scroll', el('table', '', el('thead', '', head), el('tbody', '', ...rows)));
-  const swatch = (bg, t) => { const i = el('i'); i.style.cssText = bg; return el('span', '', i, t); };
-  const key = el('p', 'key', swatch('background:var(--accent)', 'nombre de recherches ce jour-là'), swatch('background:var(--gold)', 'dont la recherche finale'),
-    d.bases.some((b) => b.shared) ? el('span', '', '* nombre commun à plusieurs bases interrogées ensemble') : null,
-    d.bases.some((b) => b.state === 'ai') ? swatch('border:1.5px solid var(--muted)', 'outil IA') : null);
-  setTimeout(() => { sc.scrollLeft = sc.scrollWidth; });
-  return [figs, el('div', 'next', left, el('div', '', wait, right)), ...(d.bases.length ? [el('h2', '', 'Le parcours, base par base'), sc, key] : [])];
+  const aside = offs.length ? el('details', 'aside', el('summary', '', `Bases écartées (${num(offs.length)})`), el('ul', '', ...offs.map((b) => {
+    const x = btn('act', 'Reprendre', () => { asideOpen = offs.length > 1; setSkip(skipOf().filter((k) => k !== b.name)); }); x.setAttribute('aria-label', `Reprendre ${b.name}`);
+    return el('li', '', badge(b), el('div', 'nm', el('strong', '', b.name), el('span', 'tag', s(b.list.length, 'recherche'))), x);
+  }))) : null;
+  if (aside) { aside.open = asideOpen; aside.addEventListener('toggle', () => { asideOpen = aside.open; }); }
+  const key = kept.some((b) => b.shared) ? el('p', 'key', el('span', '', '* nombre commun à plusieurs bases interrogées ensemble')) : null;
+  const fin = el('p', 'muted finnote', el('b', '', 'Recherche finale : '), 'celle que vous retenez dans une base, une fois l’équation au point. Vous la marquez d’une étoile ★ dans le journal Helike.');
+  return [question(d), figs, fin, el('div', 'next', left, el('div', '', wait, day ? right : null)), ...(d.bases.length ? [el('h2', '', 'Le parcours, base par base'), kept.length ? sc : null, key, aside] : []), depart(d)].filter(Boolean);
 }
 
 /* Différence entre deux équations, mot à mot (plus longue suite commune) */
@@ -1194,62 +1236,109 @@ function diffEl(prev, cur) {
   });
   return box;
 }
-function equations(d) {
-  const bs = d.bases.filter((b) => b.list.length);
-  if (!bs.length) return [el('p', 'empty', 'Aucune recherche consignée dans ce projet.')];
-  const b = bs.find((x) => x.name === eqBase) || bs.reduce((m, x) => (x.list.length > m.list.length ? x : m));
-  const chips = el('div', 'chips', ...bs.map((x) => { const c = btn(x === b ? 'on' : '', '', () => { eqBase = x.name; render(); }); c.append(badge(x), x.name); c.setAttribute('aria-pressed', String(x === b)); return c; }));
+// Ce qui a changé depuis la recherche p : équation, filtres, puis notes et textes épinglés
+function change(e, p, runs, links) {
+  const mid = el('div', '', diffEl(p && !e.ai ? p.equation : null, e.equation));
+  const f = (l) => l.map((x) => `${x.label} : ${x.value}`), now = f(e.filters), was = p ? f(p.filters) : now;
+  const fl = [...now.map((x) => (was.includes(x) ? x : el('ins', '', x))), ...was.filter((x) => !now.includes(x)).map((x) => el('del', '', x))];
+  if (fl.length) { const box = el('div', 'f', 'Filtres : '); fl.forEach((x, k) => box.append(k ? ', ' : '', x)); mid.append(box); }
+  const n = runs.reduce((a, x) => a + (links.get(x.id) || 0), 0);
+  if (n) mid.append(el('div', 'f', `A mené à ${s(n, 'texte épinglé', 'textes épinglés')}.`));
+  if (e.note) mid.append(el('div', 'why', '✎ ' + e.note));
+  return mid;
+}
+function result(e, p, fin, max) {
+  const right = el('div', 'num');
+  if (e.ai) { right.append(el('b', '', e.ai.included == null ? '–' : num(e.ai.included)), el('span', '', 'articles retenus par l’outil')); return right; }
+  const ch = p && p.count && e.count != null ? Math.round((e.count - p.count) / p.count * 100) : null;
+  right.append(el('b', '', e.count == null ? '–' : num(e.count)), el('span', '', 'résultats' + (ch ? ` (${ch > 0 ? '+' : '−'}${num(Math.abs(ch))} %)` : '')));
+  if (max && e.count != null) { const bar = el('div', 'bar' + (fin ? ' fin' : '')); bar.style.width = Math.max(.5, e.count / max * 100) + '%'; right.append(bar); }
+  if (fin) right.append(el('div', 'fin-l', '★ Recherche finale'));
+  return right;
+}
+const legend = (t) => el('p', 'dkey vers muted', el('ins', '', 'ajouté'), ' ou ', el('del', '', 'retiré'), ` par rapport à la recherche précédente${t}`);
+
+/* ---------- Historique : le calendrier, puis l'évolution dans une base si on la demande ---------- */
+function historique(d) { return eqBase && d.bases.some((b) => b.name === eqBase) ? evolution(d) : agenda(d); }
+function evolution(d) {
+  const b = d.bases.find((x) => x.name === eqBase);
+  const back = btn('link back', '‹ Retour au calendrier', () => { eqBase = ''; render(); document.querySelector('.cal [aria-pressed=true]')?.focus(); });
+  const chips = el('div', 'chips', ...d.bases.map((x) => { const c = btn(x === b ? 'on' : '', '', () => { eqBase = x.name; render(); }); c.append(badge(x), x.name, el('span', 'nb', num(x.list.length))); c.setAttribute('aria-label', `${x.name}, ${s(x.list.length, 'recherche')}`); c.setAttribute('aria-pressed', String(x === b)); return c; }));
   // relances de la même recherche regroupées
   const bySig = new Map();
   b.list.forEach((e) => { const k = sig(e); if (bySig.has(k)) bySig.get(k).runs.push(e); else bySig.set(k, { runs: [e] }); });
-  const vs = [...bySig.values()];
-  const max = Math.max(1, ...b.list.map((e) => e.count || 0));
-  const links = PN.countBySearch(d.ps);
+  const vs = [...bySig.values()], max = Math.max(1, ...b.list.map((e) => e.count || 0)), links = PN.countBySearch(d.ps);
   const lis = vs.map((v, i) => {
-    const e = v.runs.at(-1), p = i ? vs[i - 1].runs.at(-1) : null, fin = v.runs.some((r) => r.final) && !e.ai;
-    const mid = el('div', '', diffEl(p && !e.ai ? p.equation : null, e.equation));
-    const f = (l) => l.map((x) => `${x.label} : ${x.value}`), now = f(e.filters), was = p ? f(p.filters) : now;
-    const fl = [...now.map((t) => (was.includes(t) ? t : el('ins', '', t))), ...was.filter((t) => !now.includes(t)).map((t) => el('del', '', t))];
-    if (fl.length) { const box = el('div', 'f', 'Filtres : '); fl.forEach((x, k) => box.append(k ? ', ' : '', x)); mid.append(box); }
-    const n = v.runs.reduce((a, r) => a + (links.get(r.id) || 0), 0);
-    if (n) mid.append(el('div', 'f', `A mené à ${s(n, 'texte épinglé', 'textes épinglés')}.`));
-    if (e.note) mid.append(el('div', 'why', '✎ ' + e.note));
-    if (v.runs.length > 1) mid.append(el('div', 'f', 'Lancée ' + v.runs.length + ' fois : ' + v.runs.map((r) => `${long(r.createdAt)} (${r.count == null ? 'nombre inconnu' : num(r.count)})`).join(', ')));
-    const right = el('div', 'num');
-    if (e.ai) right.append(el('b', '', e.ai.included == null ? '–' : num(e.ai.included)), el('span', '', 'articles retenus par l’outil'));
-    else {
-      const ch = p && p.count && e.count != null ? Math.round((e.count - p.count) / p.count * 100) : null;
-      right.append(el('b', '', e.count == null ? '–' : num(e.count)), el('span', '', 'résultats' + (ch ? ` (${ch > 0 ? '+' : '−'}${num(Math.abs(ch))} %)` : '')));
-      if (e.count != null) { const bar = el('div', 'bar' + (fin ? ' fin' : '')); bar.style.width = Math.max(.5, e.count / max * 100) + '%'; right.append(bar); }
-      if (fin) right.append(el('div', 'fin-l', '★ Recherche finale'));
-    }
-    return el('li', '', el('time', '', fmt(v.runs[0].createdAt, { day: 'numeric', month: 'short', year: 'numeric' })), mid, right);
+    const e = v.runs.at(-1), p = i ? vs[i - 1].runs.at(-1) : null, mid = change(e, p, v.runs, links);
+    if (v.runs.length > 1) mid.append(el('div', 'f', 'Lancée ' + v.runs.length + ' fois : ' + v.runs.map((x) => `${long(x.createdAt)} (${x.count == null ? 'nombre inconnu' : num(x.count)})`).join(', ')));
+    return el('li', '', el('time', '', fmt(v.runs[0].createdAt, { day: 'numeric', month: 'short', year: 'numeric' })), mid, result(e, p, v.runs.some((x) => x.final) && !e.ai, max));
   });
-  const key = vs.length > 1 && b.state !== 'ai' ? el('p', 'dkey vers muted', el('ins', '', 'ajouté'), ' ou ', el('del', '', 'retiré'), ' par rapport à la recherche précédente') : null;
-  return [chips, ...(key ? [key] : []), el('ol', 'vers', ...lis)];
+  return [back, chips, ...(vs.length > 1 && b.state !== 'ai' ? [legend('')] : []), el('ol', 'vers', ...lis)];
 }
 
-function seances(d) {
-  if (!d.days.length) return [el('p', 'empty', 'Aucune séance dans ce projet.')];
-  return [...d.days].reverse().map((day) => {
-    const es = d.es.filter((e) => dayKey(e.createdAt) === day), ps = d.ps.filter((p) => dayKey(p.createdAt) === day);
-    const ts = [...es, ...ps].map((x) => x.createdAt).sort(), bases = new Set(es.map((e) => e.platform));
-    const parts = [es.length ? `${s(es.length, 'recherche')} dans ${s(bases.size, 'base')}` : '', ps.length ? s(ps.length, 'texte épinglé', 'textes épinglés') : '', hour(ts[0]) + (hour(ts[0]) !== hour(ts.at(-1)) ? ' à ' + hour(ts.at(-1)) : '')];
-    const ul = el('ul', '', ...es.map((e) => el('li', '', el('strong', '', e.platform), '  ', eqEl(e.equation), el('span', 'c', '  ' + (e.ai ? '' : e.count == null ? '–' : num(e.count)) + (e.final && !e.ai ? ' ★' : '')))),
-      ...ps.map((p) => el('li', 'muted', 'Épinglé : ' + p.meta.title)));
-    const ta = Object.assign(el('textarea'), { id: 'note-' + day, value: noteOf(day), placeholder: 'Où j’en suis, quoi essayer…', maxLength: 5000 });
-    ta.addEventListener('input', () => { (prefs.notes[project] ||= {})[day] = ta.value; savePrefs(); });
-    const lab = el('label', '', 'Pour la prochaine fois'); lab.htmlFor = ta.id;
-    return el('article', 'sess', el('h2', '', fmt(dayDate(day), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), el('p', 'meta', parts.filter(Boolean).join(', ')), ul, el('div', '', lab, ta));
-  });
+let sess = { project: '', day: '', month: 0 }; // séance affichée et mois du calendrier (année × 12 + mois)
+const monthOf = (k) => +k.slice(0, 4) * 12 + +k.slice(5, 7) - 1;
+const week0 = /-(CA|US)\b/.test(navigator.language) ? 0 : 1; // la semaine commence le dimanche au Canada, le lundi ailleurs
+function agenda(d) {
+  if (!d.days.length) return [el('p', 'empty', 'Aucune recherche consignée dans ce projet.')];
+  if (sess.project !== project || !d.days.includes(sess.day)) sess = { project, day: d.days.at(-1), month: monthOf(d.days.at(-1)) };
+  const cal = el('div', 'cal'), pane = el('div', 'pane');
+  const go = (day) => { sess.day = day; sess.month = monthOf(day); draw(); };
+  function draw() { cal.replaceChildren(...calendar(d, go, draw)); pane.replaceChildren(seance(d, sess.day, go)); }
+  draw();
+  return [el('div', 'agenda', cal, pane)];
 }
-
-function bilan(d) {
-  const L = [project, `Bilan du ${long(new Date())}`, ''];
-  L.push(`Bases consultées : ${num(d.seen)} sur ${num(d.listed.length)}`, `Recherches finales choisies : ${num(d.final)} sur ${num(d.listed.length)}`, `Notices repérées (recherches finales, avant doublons) : ${num(d.totals.total)}`, `Textes épinglés : ${num(d.ps.length)}`, '', 'Par base');
-  [...d.bases, ...d.waiting].forEach((b) => L.push(`- ${b.name} : ${STATE[b.state][1].toLowerCase().replace('outil ia', 'outil IA')}${b.count != null ? `, ${s(b.count, 'notice')}${b.shared ? ' (nombre commun à plusieurs bases)' : ''}` : ''}`));
-  const t = todo(d); if (t.length) L.push('', 'À faire ensuite', ...t.map((x) => '- ' + x[0]));
-  return L.join('\n');
+function calendar(d, go, draw) {
+  const y = Math.floor(sess.month / 12), m = sess.month % 12, key = (n) => `${String(y).padStart(4, '0')}-${String(m + 1).padStart(2, '0')}-${String(n).padStart(2, '0')}`;
+  const first = dayDate(key(1)), blanks = (first.getDay() - week0 + 7) % 7, last = new Date(first); last.setMonth(m + 1, 0);
+  const step = (cls, sign, label, by, off) => { const b = btn('mstep ' + cls, sign, () => { sess.month += by; draw(); const n = document.querySelector('.cal .' + cls); (n.disabled ? document.querySelector('.cal .mstep:not(:disabled)') : n)?.focus(); }); b.setAttribute('aria-label', label); b.disabled = off; return b; };
+  const title = el('h2', '', fmt(first, { month: 'long', year: 'numeric' })); title.setAttribute('aria-live', 'polite');
+  // bornes : de la première séance à aujourd'hui (ou à la dernière séance, si l'horloge de l'ordinateur retarde)
+  const start = d.days[0], today = dayKey(new Date()), end = today > d.days.at(-1) ? today : d.days.at(-1);
+  const cells = [];
+  for (let i = 0; i < 7; i++) { const c = el('span', 'wd', fmt(new Date(2023, 0, 1 + week0 + i, 12), { weekday: 'narrow' })); c.setAttribute('aria-hidden', 'true'); cells.push(c); }
+  for (let i = 0; i < blanks; i++) cells.push(el('span'));
+  for (let n = 1; n <= last.getDate(); n++) {
+    const k = key(n);
+    if (!d.days.includes(k)) { const c = el('span', 'd' + (k < start || k > end ? ' out' : '') + (k === today ? ' today' : ''), String(n)); if (k === today) c.title = 'Aujourd’hui'; cells.push(c); continue; }
+    const c = btn('d' + (noteOf(k).trim() ? ' noted' : '') + (k === today ? ' today' : ''), String(n), () => { go(k); document.querySelector('.cal [aria-pressed=true]')?.focus(); });
+    c.setAttribute('aria-pressed', String(k === sess.day)); c.setAttribute('aria-label', `Séance du ${long(dayDate(k))}${noteOf(k).trim() ? ', avec une note' : ''}`);
+    cells.push(c);
+  }
+  return [el('div', 'calhead', step('prev', '‹', 'Mois précédent', -1, sess.month <= monthOf(start)), title, step('next1', '›', 'Mois suivant', 1, sess.month >= monthOf(end))),
+    el('div', 'grid', ...cells), el('p', 'calkey', 'Séance avec une note')];
+}
+function seance(d, day, go) {
+  const es = d.es.filter((e) => dayKey(e.createdAt) === day), ps = d.ps.filter((p) => dayKey(p.createdAt) === day);
+  const ts = [...es, ...ps].map((x) => x.createdAt).sort(), bases = new Set(es.map((e) => e.platform));
+  const parts = [es.length ? `${s(es.length, 'recherche')} dans ${s(bases.size, 'base')}` : '', ps.length ? s(ps.length, 'texte épinglé', 'textes épinglés') : '', hour(ts[0]) + (hour(ts[0]) !== hour(ts.at(-1)) ? ' à ' + hour(ts.at(-1)) : '')];
+  // les recherches du jour, par base ; une même recherche relancée dans la journée ne prend qu'une ligne
+  const groups = new Map(), links = PN.countBySearch(d.ps);
+  es.forEach((e) => {
+    const bs = d.bases.filter((b) => b.list.includes(e)), k = bs.length === 1 ? bs[0].name : e.platform;
+    if (!groups.has(k)) groups.set(k, { b: bs[0], bySig: new Map() });
+    const m = groups.get(k).bySig, g = sig(e); if (m.has(g)) m.get(g).push(e); else m.set(g, [e]);
+  });
+  let changed = false;
+  const secs = [...groups].map(([name, { b, bySig }]) => {
+    const lis = [...bySig.values()].map((runs) => {
+      const e = runs.at(-1), before = b.list.slice(0, b.list.indexOf(runs[0])), same = before.findLast((x) => sig(x) === sig(e)), p = same || before.at(-1) || null;
+      const mid = change(e, p, runs, links); if (mid.querySelector('ins, del')) changed = true;
+      if (same) mid.append(el('div', 'f', `Déjà lancée le ${long(same.createdAt)}.`));
+      if (runs.length > 1) mid.append(el('div', 'f', `Lancée ${runs.length} fois ce jour-là.`));
+      return el('li', '', mid, result(e, p, runs.some((x) => x.final) && !e.ai));
+    });
+    const head = el('div', 'gh', el('h3', '', badge(b), name));
+    if (b.list.length > lis.length) { const all = btn('link', 'Voir l’évolution', () => { eqBase = b.name; render(); scrollTo(0, 0); document.querySelector('.back')?.focus(); }); all.setAttribute('aria-label', `Voir l’évolution des équations dans ${b.name}`); head.append(all); }
+    return el('section', 'grp', head, el('ol', 'vers', ...lis));
+  });
+  if (ps.length) secs.push(el('section', 'grp', el('div', 'gh', el('h3', '', plural(ps.length, 'Texte épinglé', 'Textes épinglés'))), el('ul', 'pinned', ...ps.map((p) => el('li', '', p.meta.title)))));
+  const ta = Object.assign(el('textarea'), { id: 'note-' + day, value: noteOf(day), placeholder: 'Où j’en suis, quoi essayer…', maxLength: 5000 });
+  ta.addEventListener('input', () => { (prefs.notes[project] ||= {})[day] = ta.value; savePrefs(); document.querySelector('.cal [aria-pressed=true]')?.classList.toggle('noted', !!ta.value.trim()); });
+  const lab = el('label', '', 'Pour la prochaine fois'); lab.htmlFor = ta.id;
+  const i = d.days.indexOf(day), move = (label, k) => { const b = btn('link', label, () => { go(k); [...document.querySelectorAll('.sessnav button')].find((x) => x.textContent === label && !x.disabled)?.focus(); }); b.disabled = !k; return b; };
+  return el('article', 'sess', el('h2', '', fmt(dayDate(day), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), el('p', 'meta', parts.filter(Boolean).join(', ')), changed ? legend(' dans la même base') : null, ...secs, el('div', 'sessnote', lab, ta),
+    ...(d.days.length > 1 ? [el('div', 'sessnav', move('Séance précédente', d.days[i - 1]), move('Séance suivante', d.days[i + 1]))] : []));
 }
 
 /* ---------- Affichage ---------- */
@@ -1284,7 +1373,7 @@ function stats(d) {
       a.style.width = r.only / max * 100 + '%'; c.style.width = (r.n - r.only) / max * 100 + '%';
       if (r.only) track.append(a); if (r.n - r.only) track.append(c);
       const cell = el('div', 'barcell', track, el('b', '', num(r.n)));
-      return el('tr', '', el('td', '', el('div', 'base', r.b ? badge(r.b) : JRBadges.platformBadge(r.name), el('strong', '', r.name))), el('td', 'w', cell), el('td', 'r', num(r.only)), el('td', 'r', num(r.runs)));
+      return el('tr', '', el('td', '', el('div', 'base', r.b ? badge(r.b) : logo(r.name), el('strong', '', r.name))), el('td', 'w', cell), el('td', 'r', num(r.only)), el('td', 'r', num(r.runs)));
     })));
   const sw = (cls, t) => el('span', '', el('i', cls), t);
   const notes = [orphan ? `${s(orphan, 'texte')} sans provenance connue.` : '', guessed ? `${s(guessed, 'provenance supposée', 'provenances supposées')} par Helike.` : ''].filter(Boolean).join(' ');
@@ -1318,13 +1407,13 @@ function stats(d) {
       none ? el('p', 'muted', `${s(none, 'autre équation', 'autres équations')} sans texte épinglé.`) : null),
     el('section', 'st', el('h2', '', 'Nouveaux textes par séance'), columns(perDay, (n) => s(n, 'texte épinglé', 'textes épinglés')),
       el('p', 'muted', 'Si le nombre reste bas alors que vous variez les bases et les équations, la recherche approche peut-être de la saturation.')),
-    el('div', 'two', el('section', 'st', el('h2', '', 'Années de publication'), yr.length ? columns(yr, (n) => s(n, 'texte')) : el('p', 'empty', 'Années inconnues.')),
-      el('section', 'st', el('h2', '', 'Revues les plus présentes'), js.length ? el('ul', 'plain', ...js.map(([j, n]) => el('li', '', el('span', '', j), el('b', '', num(n))))) : el('p', 'empty', 'Aucune revue connue.'),
-        el('p', 'muted', 'Utile pour choisir les revues à dépouiller à la main.'))),
+    el('div', 'folds', el('details', 'fold', el('summary', '', 'Années de publication'), yr.length ? columns(yr, (n) => s(n, 'texte')) : el('p', 'empty', 'Années inconnues.')),
+      el('details', 'fold', el('summary', '', 'Revues les plus présentes'), js.length ? el('ul', 'plain', ...js.map(([j, n]) => el('li', '', el('span', '', j), el('b', '', num(n))))) : el('p', 'empty', 'Aucune revue connue.'))),
   ];
 }
 
 /* ---------- Vérifications : articles témoins et PRISMA-S ---------- */
+// Onglet masqué pour le moment (pas dans VIEWS). Ce qui y a été saisi reste enregistré : prefs.wit, marks et ps.
 const MARK = { '': ['?', 'pas encore vérifié'], oui: ['✓', 'trouvé'], non: ['✕', 'pas trouvé'], na: ['–', 'absent de cette base'] };
 const NEXT = { '': 'oui', oui: 'non', non: 'na', na: '' };
 const flat = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -1427,9 +1516,41 @@ function prismas(d) {
 }
 const verif = (d) => [temoins(d), prismas(d)];
 
-/* ---------- Préparation d'une recherche ---------- */
+/* ---------- Préparation : l'étape de départ d'une nouvelle recherche, figée une fois la recherche lancée (guide.go) ---------- */
 const SY = HelikeSyntaxe, TH = { mesh: ['MeSH', 'https://www.ncbi.nlm.nih.gov/mesh/'], eric: ['ERIC', 'https://eric.ed.gov/?ti=all'], apa: ['APA', null] };
+// Équations proposées pour la liste : une par base. ERIC et APA PsycInfo ont deux syntaxes au choix, gardées dans guide.bases.
+const EQ = [['pubmed'], ['eric', 'eric-pq'], ['psy', 'psy-pq'], ['scopus'], ['wos']].map((ids) => ids.map((id) => SY.BASES.find((b) => b.id === id)));
+const eqFor = (name) => EQ.find((v) => v.some((b) => b.name === name || (b.base === name && b.base !== 'ProQuest' && b.base !== 'Ovid')) || (name === 'MEDLINE' && v[0].id === 'pubmed'));
+let thOpen = new Set(); // concepts dont les descripteurs sont dépliés
 const newGuide = () => ({ q: '', bases: ['pubmed', 'eric', 'psy', 'scopus', 'wos'], own: {}, concepts: [{}, {}] });
+const guideOf = () => prefs.guide[project] || (isDemo() ? demo.guide : null);
+const preparing = (d) => creating || (project in prefs.guide && !prefs.guide[project].go && !d.es.length && !d.ps.length);
+const pickOf = (g, names) => EQ.filter((v) => names.some((n) => eqFor(n) === v)).map((v) => v.find((b) => g.bases.includes(b.id)) || v[0]);
+const eqText = (g, b) => (typeof g.own[b.id] === 'string' ? g.own[b.id] : SY.build(b.id, g.concepts).text);
+function copyBtn(cls, label, text, name) {
+  const c = btn(cls, label, async () => {
+    try { await navigator.clipboard.writeText(text); c.textContent = 'Copié'; } catch (_) { c.textContent = 'Copie refusée'; }
+    setTimeout(() => { c.textContent = label; }, 1800);
+  });
+  c.setAttribute('aria-label', `Copier l’équation pour ${name}`); return c;
+}
+// Suppression d'un projet qui n'existe qu'ici, sans recherche consignée
+const dropBtn = () => btn('link', 'Supprimer cette recherche…', function () {
+  const yes = btn('act danger', 'Supprimer', () => { KEYS.forEach((k) => delete prefs[k][project]); prefs.project = project = ''; savePrefs(); if (source.kind === 'demo') useDemo(); else { project = projects()[0] || ''; render(); } });
+  this.replaceWith(el('p', '', `Supprimer « ${project} » et tout ce que vous y avez écrit ? `, yes, ' ', btn('act', 'Annuler', render))); yes.focus();
+});
+// Rappel de la préparation dans la vue d'ensemble, en lecture seule
+function depart(d) {
+  const g = guideOf(); if (!g) return null;
+  const cs = g.concepts.filter((c) => (c.name || c.terms || '').trim()), eqs = pickOf(g, d.listed.map((b) => b.name)).filter((b) => eqText(g, b));
+  if (!g.q.trim() && !cs.length && !eqs.length && d.es.length) return null;
+  return el('details', 'start', el('summary', '', 'Point de départ'),
+    el('p', 'muted', 'Votre préparation, telle qu’au lancement. Pour ajuster une équation, modifiez-la dans la base : Helike garde chaque version.'),
+    g.q.trim() ? el('p', 'q', g.q) : null,
+    cs.length ? el('dl', '', ...cs.flatMap((c, i) => [el('dt', '', (c.name || '').trim() || `Concept ${i + 1}`), el('dd', '', c.terms || '–', ...Object.entries(TH).filter(([k]) => (c[k] || '').trim()).map(([k, [n]]) => el('span', 'muted', `${n} : ${c[k]}`)))])) : null,
+    ...eqs.map((b) => el('div', 'eqc', el('div', 'eqh', logo(b.base), el('strong', '', b.name), b.sur ? el('span', 'muted', 'sur ' + b.sur) : null, el('div', 'eqa', copyBtn('act', 'Copier', eqText(g, b), b.name))), el('div', 'eqt', eqEl(eqText(g, b))), el('p', 'muted', b.where))),
+    !d.es.length && !d.ps.length ? dropBtn() : null);
+}
 function prepa(d) {
   if (creating) {
     const inp = Object.assign(el('input'), { type: 'text', id: 'newName', maxLength: 200, placeholder: 'Nom du projet' }); inp.setAttribute('aria-label', 'Nom du projet');
@@ -1437,7 +1558,7 @@ function prepa(d) {
     f.addEventListener('submit', (ev) => {
       ev.preventDefault(); const v = inp.value.replace(/\s+/g, ' ').trim(); if (!v || v === '__proto__') return;
       if (!projects().includes(v)) prefs.guide[v] = newGuide();
-      project = prefs.project = v; creating = false; eqBase = ''; savePrefs(); render(); const q = $('gQ'); if (q) q.focus();
+      project = prefs.project = v; prefs.view = 'vue'; creating = false; eqBase = ''; thOpen = new Set(); savePrefs(); render(); const q = $('gQ'); if (q) q.focus();
     });
     return [el('p', 'lead', 'Donnez-lui le même nom que votre projet dans Helike : vos recherches viendront s’y ranger quand vous ouvrirez votre sauvegarde.'), f, btn('link', 'Annuler', () => { creating = false; render(); })];
   }
@@ -1449,90 +1570,90 @@ function prepa(d) {
   q.addEventListener('input', () => { g.q = q.value; keep(); });
 
   const eqs = el('div', 'eqs');
-  const drawEqs = () => eqs.replaceChildren(...(g.bases.length ? SY.BASES.filter((b) => g.bases.includes(b.id)).map(card) : [el('p', 'empty', 'Cochez au moins une base.')]));
-  const lang = el('p', 'muted', 'Ces bases sont surtout en anglais : écrivez vos termes en anglais.');
+  const names = d.listed.map((b) => b.name), picked = pickOf(g, names);
+  // une équation écrite à la main reste visible même si sa base a quitté la liste
+  const shown = () => SY.BASES.filter((b) => picked.includes(b) || typeof g.own[b.id] === 'string');
+  const none = names.filter((n) => !eqFor(n));
+  const drawEqs = () => eqs.replaceChildren(...(shown().length ? shown().map(card) : [el('p', 'empty', names.length ? 'Aucune base de votre liste n’a d’équation proposée.' : 'Ajoutez vos bases à l’étape 3 : leurs équations s’écriront ici.')]),
+    ...(none.length || !names.length ? [el('p', 'muted', none.length ? `À écrire vous-même : ${none.join(', ')}. ` : '', 'Helike propose des équations pour PubMed, ERIC, APA PsycInfo, Scopus et Web of Science.')] : []));
+  const lang = el('p', 'muted', 'Les équations proposées visent des bases surtout en anglais : écrivez vos termes en anglais.');
+  const thBox = (i, n, rows) => {
+    const x = el('details', 'thd', el('summary', '', n ? `Descripteurs (${n})` : 'Ajouter des descripteurs'), el('p', 'muted', 'Facultatif : le mot officiel de chaque base pour ce concept, à vérifier dans son thésaurus.'), ...rows);
+    x.open = thOpen.has(i); x.addEventListener('toggle', () => { if (x.open) thOpen.add(i); else thOpen.delete(i); }); return x;
+  };
   const cards = g.concepts.map((c, i) => {
     const inp = (k, tag, ph, label) => {
       const n = Object.assign(el(tag), { value: c[k] || '', placeholder: ph, maxLength: 3000, id: `c${i}-${k}` });
       if (tag === 'textarea') n.rows = 3; else n.type = 'text'; n.setAttribute('aria-label', `Concept ${i + 1}, ${label}`);
       n.addEventListener('input', () => { c[k] = n.value; keep(); drawEqs(); }); return n;
     };
-    const th = Object.entries(TH).filter(([k]) => SY.BASES.some((b) => b.th === k && g.bases.includes(b.id)));
+    const th = Object.entries(TH).filter(([k]) => picked.some((b) => b.th === k)), filled = th.filter(([k]) => (c[k] || '').trim()).length;
     const head = el('div', 'ch', inp('name', 'input', `Concept ${i + 1}`, 'nom'));
-    if (g.concepts.length > 1) { const x = btn('x skip', 'Retirer', () => { g.concepts.splice(i, 1); keep(true); }); x.setAttribute('aria-label', `Retirer le concept ${i + 1}`); head.append(x); }
+    if (g.concepts.length > 1) { const x = btn('x skip', 'Retirer', () => { g.concepts.splice(i, 1); thOpen = new Set(); keep(true); }); x.setAttribute('aria-label', `Retirer le concept ${i + 1}`); head.append(x); }
     return el('div', 'concept', head, field('Termes et synonymes, séparés par des virgules', inp('terms', 'textarea', 'sleep quality, insomnia, sleep depriv*', 'termes')),
-      th.length ? el('p', 'thl', 'Descripteurs, à vérifier dans le thésaurus') : null,
-      ...th.map(([k, [name, url]]) => el('div', 'th', field(name, inp(k, 'input', 'facultatif ; séparés par ;', 'descripteurs ' + name)), url ? Object.assign(el('a', '', 'Chercher'), { href: url, target: '_blank', rel: 'noopener', ariaLabel: `Chercher dans le thésaurus ${name}` }) : null)));
+      th.length ? thBox(i, filled, th.map(([k, [name, url]]) => el('div', 'th', field(name, inp(k, 'input', 'facultatif ; séparés par ;', 'descripteurs ' + name)), url ? Object.assign(el('a', '', 'Chercher'), { href: url, target: '_blank', rel: 'noopener', ariaLabel: `Chercher dans le thésaurus ${name}` }) : null))) : null);
   });
   const add = btn('act', 'Ajouter un concept', () => { g.concepts.push({}); keep(true); const n = $(`c${g.concepts.length - 1}-name`); if (n) n.focus(); });
 
-  const picks = el('div', 'picks', ...SY.BASES.map((b) => {
-    const c = Object.assign(el('input'), { type: 'checkbox', checked: g.bases.includes(b.id), id: 'pick-' + b.id });
-    c.addEventListener('change', () => {
-      g.bases = c.checked ? [...g.bases, b.id] : g.bases.filter((x) => x !== b.id);
-      keep(true); $('pick-' + b.id).focus();
-    });
-    return el('label', '', c, JRBadges.platformBadge(b.base), el('span', '', b.name, b.sur ? el('em', '', ' sur ' + b.sur) : null));
-  }));
-  // les bases cochées qui manquent à la liste suivie dans la vue d'ensemble
-  const want = [...new Set(SY.BASES.filter((b) => g.bases.includes(b.id)).map((b) => (LI.names.includes(b.name) ? b.name : b.base)))].filter((n) => !LI.has(n, d.listed.map((b) => b.name)));
-  const follow = want.length ? btn('act', `Suivre ${want.length > 1 ? 'ces bases' : 'cette base'} dans la vue d’ensemble`, () => { prefs.skip[project] = skipOf().filter((n) => !want.includes(n)); setPlan([...planOf(), ...want]); }) : null;
+  const list = names.length ? el('ul', 'mine', ...d.listed.map((b) => {
+    const x = btn('x', '✕', () => setPlan(planOf().filter((k) => k !== b.name))); x.title = 'Retirer de la liste'; x.setAttribute('aria-label', `Retirer ${b.name} de la liste`);
+    return el('li', '', badge(b), el('span', '', b.name), x);
+  })) : el('p', 'empty', 'Votre liste est vide. Partez d’une discipline ou ajoutez une base par son nom.');
 
   function card(b) {
-    const r = SY.build(b.id, g.concepts), own = typeof g.own[b.id] === 'string', now = () => (typeof g.own[b.id] === 'string' ? g.own[b.id] : r.text);
+    const r = SY.build(b.id, g.concepts), own = typeof g.own[b.id] === 'string', now = () => eqText(g, b);
     const box = el('div', 'eqt', now() ? eqEl(now()) : el('span', 'empty', 'Écrivez d’abord vos termes.'));
-    const copy = btn('act main-act', 'Copier', async () => {
-      try { await navigator.clipboard.writeText(now()); copy.textContent = 'Copié'; } catch (_) { copy.textContent = 'Copie refusée'; }
-      setTimeout(() => { copy.textContent = 'Copier'; }, 1800);
-    });
-    copy.disabled = !now(); copy.setAttribute('aria-label', `Copier l’équation pour ${b.name}`);
     const edit = btn('act', 'Modifier', () => {
       const ta = Object.assign(el('textarea'), { value: now(), maxLength: 20000, rows: 4 }); ta.setAttribute('aria-label', `Équation pour ${b.name}`);
       ta.addEventListener('input', () => { g.own[b.id] = ta.value; keep(); });
       box.replaceChildren(ta); ta.focus(); edit.replaceWith(btn('act', 'Terminé', drawEqs));
     });
-    const go = HOME[b.base] ? Object.assign(el('a', 'act', 'Ouvrir la base'), { href: HOME[b.base], target: '_blank', rel: 'noopener' }) : null;
-    return el('article', 'eqc', el('div', 'eqh', JRBadges.platformBadge(b.base), el('strong', '', b.name), b.sur ? el('span', 'muted', 'syntaxe de ' + b.sur) : null, el('div', 'eqa', edit, go, copy)), box,
-      own ? el('p', 'warm', 'Modifiée à la main : elle ne suit plus vos concepts. ', btn('link', 'Reprendre l’équation proposée', () => { delete g.own[b.id]; keep(); drawEqs(); })) : null,
+    const v = EQ.find((x) => x.includes(b)); let sur = null;
+    if (v.length > 1 && picked.includes(b)) {
+      sur = el('select', 'sur', ...v.map((x) => Object.assign(el('option', '', 'sur ' + x.sur), { value: x.id }))); sur.value = b.id; sur.id = 'sur-' + v[0].id; sur.setAttribute('aria-label', `Plateforme pour ${b.name}`);
+      sur.addEventListener('change', () => { const id = sur.value; g.bases = [...g.bases.filter((y) => !v.some((z) => z.id === y)), id]; keep(true); $('sur-' + v[0].id).focus(); });
+    } else if (b.sur) sur = el('span', 'muted', 'sur ' + b.sur);
+    return el('article', 'eqc', el('div', 'eqh', logo(b.base), el('strong', '', b.name), sur, el('div', 'eqa', edit)), box,
+      own ? el('p', 'warm', 'Modifiée à la main : elle ne suit plus vos concepts. ', btn('link', picked.includes(b) ? 'Reprendre l’équation proposée' : 'Supprimer cette équation', () => { delete g.own[b.id]; keep(); drawEqs(); })) : null,
       ...(own ? [] : r.warn.map((w) => el('p', 'warm', w))), el('p', 'muted', b.where));
   }
   drawEqs();
   const goal = Object.assign(el('input'), { type: 'number', min: 0, max: 100000, value: goalOf() || '', placeholder: 'ex. 40', id: 'gGoal' });
   goal.addEventListener('input', () => { prefs.goal[project] = Math.max(0, Math.min(100000, Math.round(Number(goal.value) || 0))); savePrefs(); });
-  const nw = mine('wit', []).length;
   return [
     step(1, 'Votre question', q),
     step(2, 'Vos concepts', el('p', 'lead', 'Un concept par idée de la question. Dans un concept, les termes sont reliés par OR ; les concepts sont reliés par AND.'), lang, el('div', 'concepts', ...cards), add),
-    step(3, 'Vos bases', el('p', 'lead', 'Composez la liste des bases à consulter. Vous suivrez votre progression dans la vue d’ensemble.'), discBox(d),
-      d.listed.length ? el('p', 'mylist', el('b', '', 'Votre liste : '), d.listed.map((b) => b.name).join(', ')) : null,
-      el('p', 'lead eqfor', 'Helike peut écrire l’équation pour ces bases :'), picks, follow),
-    step(4, 'Vos équations', el('p', 'lead', 'Copiez, collez dans la base, lancez : Helike consigne la recherche. Relisez toujours l’équation avant de vous y fier.'), eqs),
-    step(5, 'Vos repères', el('div', 'marks5', field('Nombre de textes visé (facultatif)', goal), el('div', '', el('span', '', nw ? s(nw, 'article témoin', 'articles témoins') : 'Aucun article témoin'), btn('act', nw ? 'Voir' : 'En ajouter', () => { show('verif'); $('witInput').focus(); })))),
-    ...(project in prefs.guide && !d.es.length && !d.ps.length ? [btn('link', 'Supprimer cette préparation…', function () {
-      const yes = btn('act danger', 'Supprimer', () => { KEYS.forEach((k) => delete prefs[k][project]); prefs.project = project = ''; savePrefs(); if (source.kind === 'demo') useDemo(); else { project = projects()[0] || ''; render(); } });
-      this.replaceWith(el('p', '', `Supprimer « ${project} » et tout ce que vous y avez écrit ? `, yes, ' ', btn('act', 'Annuler', render))); yes.focus();
-    })] : []),
+    step(3, 'Vos bases', el('p', 'lead', 'Les bases que vous comptez consulter. Vous pourrez encore en ajouter ou en retirer après le lancement.'), list, el('div', 'half', addForm(d)), discBox(d)),
+    step(4, 'Vos équations', el('p', 'lead', 'Relisez-les et corrigez-les au besoin. Après le lancement, vous les copierez depuis la vue d’ensemble pour les coller dans chaque base.'), eqs),
+    step(5, 'Votre objectif', field('Nombre de textes visé (facultatif)', goal)),
+    el('section', 'st launch', el('p', 'lead', 'Une fois la recherche lancée, les concepts et les équations de départ ne se modifient plus. Vous pourrez encore affiner la question et changer la liste des bases. D’ici là, tout s’enregistre au fur et à mesure : vous pouvez fermer la page et revenir.'),
+      btn('act main-act', 'Lancer la recherche', () => { g.go = new Date().toISOString(); keep(); show('vue'); }), dropBtn()),
   ];
 }
 
-const VIEWS = { vue, prepa, equations, seances, stats, verif };
-function show(v) { creating = false; disc = -1; prefs.view = v; savePrefs(); render(); scrollTo(0, 0); }
+const VIEWS = { vue, equations: historique, stats }; // verif est masquée
+function show(v) { creating = asking = false; disc = -1; prefs.view = v; savePrefs(); render(); scrollTo(0, 0); }
 function render() {
+  if (prefs.view === 'seances') prefs.view = 'equations'; // ancien onglet Séances, réuni avec Historique
   const d = read(), v = VIEWS[prefs.view] ? prefs.view : 'vue';
+  // des recherches consignées : la préparation est terminée, même sans le bouton
+  const g = prefs.guide[project]; if (g && !g.go && (d.es.length || d.ps.length)) { g.go = (d.es[0] || d.ps[0]).createdAt; savePrefs(); }
+  const prep = preparing(d); document.querySelector('.tabs').hidden = prep;
   document.querySelectorAll('.tabs button').forEach((b) => { b.classList.toggle('on', b.dataset.view === v); b.setAttribute('aria-selected', String(b.dataset.view === v)); });
   $('title').textContent = creating ? 'Nouvelle recherche' : project || 'Aucun projet';
-  $('sub').textContent = d.days.length ? `Recherche commencée le ${long(dayDate(d.days[0]))}, ${s(d.days.length, 'séance')}, dernière ${ago(dayDate(d.days.at(-1)).toISOString())}` : 'Aucune recherche consignée pour l’instant';
+  $('sub').textContent = d.days.length ? `Recherche commencée le ${long(dayDate(d.days[0]))}, ${s(d.days.length, 'séance')}, dernière ${ago(dayDate(d.days.at(-1)).toISOString())}` : prep ? 'Préparation de la recherche' : (g && g.go ? `Recherche lancée le ${long(new Date(g.go))}. ` : '') + 'Aucune recherche consignée pour l’instant';
   if (creating) $('sub').textContent = '';
-  $('newBtn').hidden = $('copyBtn').hidden = creating;
+  $('sub').hidden = !$('sub').textContent || (!prep && v !== 'vue'); // utile une fois, pas dans chaque onglet
+  $('newBtn').hidden = creating;
   const ns = projects(), sel = $('project');
   sel.hidden = ns.length < 2; sel.replaceChildren(...ns.map((n) => Object.assign(el('option', '', n), { value: n }))); sel.value = project;
   const st = $('srcText'), b = (t) => el('b', '', t);
-  if (source.kind === 'demo' && !isDemo()) st.replaceChildren(b('Recherche en préparation'), 'Après vos premières recherches, cliquez sur Sauvegarde dans le journal Helike et ouvrez ici le fichier obtenu.');
+  if (source.kind === 'demo' && !isDemo()) st.replaceChildren(b(prep ? 'Recherche en préparation' : 'Recherche lancée'), 'Après vos premières recherches, cliquez sur Sauvegarde dans le journal Helike et ouvrez ici le fichier obtenu.');
   else if (source.kind === 'demo') st.replaceChildren(b('Projet d’exemple'), 'Nombres de résultats inventés. Pour voir vos recherches : dans le journal Helike, cliquez sur Sauvegarde, puis ouvrez ici le fichier obtenu.');
   else if (source.kind === 'live') st.replaceChildren(el('b', '', el('span', 'live-dot'), 'Relié à Helike'), 'Mis à jour à chaque recherche.');
   else st.replaceChildren(b('Sauvegarde ouverte'), `${source.name}, ouverte le ${long(source.at)}. Rien ne quitte cet ordinateur.`);
   $('openBtn').hidden = source.kind === 'live'; $('resetBtn').hidden = source.kind !== 'file';
-  $('view').replaceChildren(...VIEWS[v](d));
+  $('view').replaceChildren(...(prep ? prepa(d) : VIEWS[v](d)));
 }
 const say = (t) => { $('msg').textContent = t; $('msg').hidden = !t; };
 
@@ -1549,7 +1670,8 @@ const OK = {
 OK.skip = OK.plan;
 OK.guide = (v) => {
   const g = obj(v), ids = SY.BASES.map((b) => b.id), c = (Array.isArray(g.concepts) ? g.concepts : []).map(obj).slice(0, 30);
-  return { q: text(g.q, 1000), bases: ids.filter((i) => Array.isArray(g.bases) && g.bases.includes(i)), own: Object.fromEntries(ids.filter((i) => typeof obj(g.own)[i] === 'string').map((i) => [i, text(g.own[i], 20000)])),
+  return { q: text(g.q, 1000), bases: ids.filter((i) => Array.isArray(g.bases) && g.bases.includes(i)), ...(typeof g.go === 'string' && !Number.isNaN(Date.parse(g.go)) ? { go: g.go.slice(0, 40) } : {}),
+    qs: (Array.isArray(g.qs) ? g.qs : []).map(obj).filter((x) => text(x.q, 1000).trim() && typeof x.at === 'string' && !Number.isNaN(Date.parse(x.at))).slice(-200).map((x) => ({ q: text(x.q, 1000), at: x.at.slice(0, 40), why: text(x.why, 300) })), own: Object.fromEntries(ids.filter((i) => typeof obj(g.own)[i] === 'string').map((i) => [i, text(g.own[i], 20000)])),
     concepts: (c.length ? c : [{}, {}]).map((x) => Object.fromEntries(['name', 'terms', 'mesh', 'eric', 'apa'].map((k) => [k, text(x[k], 3000)]))) };
 };
 function restore(data) {
@@ -1581,20 +1703,15 @@ $('wipeNo').addEventListener('click', () => askWipe(false));
 $('wipeYes').addEventListener('click', async () => {
   let done = await store('readwrite', (o) => o.clear()) !== null;
   try { localStorage.removeItem(PREF); } catch (_) { done = false; }
-  prefs = freshPrefs(); unsaved = creating = allTodo = false; eqBase = project = ''; askWipe(false);
+  prefs = freshPrefs(); unsaved = creating = asking = allTodo = asideOpen = false; eqBase = project = ''; askWipe(false);
   if (source.kind === 'live') render(); else useDemo();
   say(done ? 'Tout a été effacé de ce navigateur.' : 'Ce navigateur a refusé l’effacement. Supprimez les données du site helike.ca dans ses réglages.');
 });
 // effacé depuis un autre onglet : celui-ci ne doit pas réécrire l'ancien contenu
 addEventListener('storage', (ev) => { if (ev.key === PREF && ev.newValue === null) location.reload(); });
-$('newBtn').addEventListener('click', () => { prefs.view = 'prepa'; creating = true; render(); scrollTo(0, 0); $('newName').focus(); });
-$('project').addEventListener('change', (ev) => { creating = false; disc = -1; project = ev.target.value; prefs.project = project; eqBase = ''; allTodo = false; savePrefs(); render(); });
-$('copyBtn').addEventListener('click', async () => {
-  const c = $('copyBtn');
-  try { await navigator.clipboard.writeText(bilan(read())); c.textContent = 'Bilan copié'; } catch (_) { c.textContent = 'Copie refusée'; }
-  setTimeout(() => { c.textContent = 'Copier le bilan'; }, 1800);
-});
-document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
+$('newBtn').addEventListener('click', () => { creating = true; asking = false; render(); scrollTo(0, 0); $('newName').focus(); });
+$('project').addEventListener('change', (ev) => { creating = asking = false; disc = -1; project = ev.target.value; prefs.project = project; eqBase = ''; allTodo = asideOpen = false; savePrefs(); render(); });
+document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => { eqBase = ''; show(b.dataset.view); }));
 let depth = 0;
 const files = (ev) => ev.dataTransfer && [...ev.dataTransfer.types].includes('Files');
 addEventListener('dragenter', (ev) => { if (files(ev)) { depth++; $('drop').hidden = false; } });
