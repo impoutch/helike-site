@@ -388,3 +388,32 @@ td.when { font-weight: 400; font-variant-numeric: normal; }
 .aside { margin-top: 14px; font-size: 15px; } .aside > summary { cursor: pointer; color: var(--muted); font-size: 14px; padding: 6px 0; width: fit-content; }
 .aside ul { list-style: none; margin: 6px 0 0; padding: 0; } .aside li { display: flex; align-items: center; gap: 8px; padding: 9px 6px 9px 0; border-top: 1px solid var(--hover); } .aside .nm { flex: 1; } .aside strong { font-weight: 600; color: var(--muted); } .aside .pf-ico, .aside .pf-dot { margin: 0; flex: none; opacity: .7; }
 @media (max-width: 760px) { .dotc { width: 30px; padding-inline: 0; } .dots { width: 30px; } #view .scroll:has(.dotc) th { font-size: 12.5px; } #view .scroll:has(.dotc) th:first-child, #view .scroll:has(.dotc) td:first-child { min-width: 108px; } }
+th.wrap { white-space: normal; max-width: 90px; }
+.next { margin-bottom: 26px; } .wait { margin-bottom: 0; }
+.last { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) auto; gap: 10px 28px; align-items: center; margin-bottom: 38px; } .last p { margin: 0; }
+@media (max-width: 760px) { .last { grid-template-columns: minmax(0, 1fr); justify-items: start; } }
+#exportBtn { background: var(--accent); color: var(--bg); }
+.exports { width: min(380px, calc(100vw - 16px)); box-sizing: border-box; padding: 6px 18px; } .exports section { padding: 13px 0 15px; } .exports section + section { border-top: 1px solid var(--line); }
+.exports h3 { margin: 0; font-size: 15px; font-weight: 650; } .exports p { margin: 1px 0 9px; font-size: 13px; color: var(--muted); }
+.exports .fmt { display: flex; gap: 8px; } .exports .fmt button { width: auto; padding: 7px 16px; background: var(--hover); color: var(--accent); font-size: 14px; } .exports .fmt button:hover { background: var(--line); }
+.exports .fmt button.dflt { background: var(--accent); color: var(--bg); } .exports .fmt button.dflt:hover { filter: brightness(1.1); }
+#printFrame { position: fixed; width: 0; height: 0; border: 0; right: 0; bottom: 0; visibility: hidden; }
+/* questions du rapport complet : mêmes règles que dans l'extension */
+dialog.psf { width: min(680px, calc(100vw - 32px)); max-height: calc(100vh - 48px); box-sizing: border-box; overflow: auto; padding: 24px 28px 0; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--fg); box-shadow: 0 8px 26px rgba(31, 42, 58, .3); }
+dialog.psf::backdrop { background: rgba(19, 24, 32, .45); }
+.psf h2 { font-size: 21px; font-weight: 700; letter-spacing: -.02em; margin: 0 32px 4px 0; }
+.psf .lead { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.psf .nofinal { margin: 0 0 14px; padding: 10px 14px; border-radius: var(--radius); background: var(--warm-bg); font-size: 13.5px; }
+.psf .x { position: absolute; top: 16px; right: 16px; background: none; padding: 2px 9px; font-size: 20px; line-height: 1.1; color: var(--muted); }
+.psf .x:hover { background: var(--hover); }
+.psf .q { border-top: 1px solid var(--line); padding: 14px 0; }
+.psf h3 { font-size: 15px; font-weight: 650; margin: 0 0 2px; }
+.psf .ex { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.psf .yours { margin: 0 0 6px; font-size: 14px; }
+.psf .opt { margin: 4px 0; }
+.psf .opt label { cursor: pointer; font-size: 14.5px; }
+.psf textarea + .opt { margin-top: 10px; }
+.psf .opt textarea { margin: 4px 0 6px; }
+.psf textarea { field-sizing: content; min-height: 36px; max-height: 200px; }
+.psf .foot { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; padding: 14px 0 20px; border-top: 1px solid var(--line); background: var(--bg); }
+.psf .foot button { padding: 8px 16px; font-weight: 600; }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-hashes' 'sha256-GhAHARL40FLbemy4zDCn3c8XghOlU4sBS4PKFVZdx1s=' 'sha256-MIfcODHZLy1tus/fHFGwXjlQ4xd1wUXAJW0VH4PNmH4='; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f3a5f">
@@ -38,12 +38,13 @@
   <main class="main">
     <header>
       <div class="htxt"><h1 id="title"></h1><p id="sub"></p></div>
-      <div class="hact"><select id="project" aria-label="Projet"></select><button type="button" id="newBtn">Nouvelle recherche</button></div>
+      <div class="hact"><select id="project" aria-label="Projet"></select><button type="button" id="exportBtn">Exporter ▾</button><button type="button" id="newBtn">Nouvelle recherche</button></div>
     </header>
     <p id="msg" role="alert" hidden></p>
     <section id="view"></section>
   </main>
 </div>
+<div id="exportMenu" class="menu exports"></div>
 <div id="tip" role="tooltip" hidden></div>
 <div id="drop" hidden>Déposez la sauvegarde Helike ici</div>
 <script src="app.js"></script>
