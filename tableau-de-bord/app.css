@@ -158,7 +158,7 @@ h2 { font-size: 19px; font-weight: 700; color: var(--fg); letter-spacing: -.015e
 .wait { margin-bottom: 26px; }
 .wait ul { list-style: none; margin: 0; padding: 0; }
 .wait li { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--hover); }
-.wait li strong { flex: 1; font-weight: 600; }
+.wait li strong { font-weight: 600; }
 .wait .pf-dot { margin: 0; }
 .wait .act { padding: 5px 11px; }
 .next { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 34px; margin-bottom: 36px; align-items: start; }
@@ -333,3 +333,14 @@ tr.plan strong { color: var(--muted); }
 @media (max-width: 760px) { .tabs button { flex: none; } .eqa { margin-left: 0; width: 100%; } }
 .eqt .eq { font-size: 15px; } .eqt textarea { background: var(--field); }
 .marks5 input { padding: 7px 11px; color: var(--fg); background: var(--field); border: 1px solid var(--line); border-radius: 9px; }
+
+/* Listes par discipline */
+.disc { margin-top: 12px; max-width: 760px; } .disc > select { width: 100%; max-width: 420px; }
+.discp { margin-top: 10px; padding: 14px 16px 16px; border: 1px solid var(--line); border-radius: 14px; }
+.discp fieldset { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; } .discp legend { font-weight: 650; padding: 0; margin-bottom: 4px; }
+.discp label { display: flex; align-items: flex-start; gap: 10px; padding: 5px 0; cursor: pointer; line-height: 1.4; }
+.discp input { accent-color: var(--accent); margin: 4px 0 0; flex: none; } .discp em { font-style: normal; font-size: 13px; color: var(--muted); margin-left: 8px; }
+.discp .there { color: var(--muted); cursor: default; } .discp p { font-size: 13px; margin: 0 0 12px; } .discp a { color: var(--accent); }
+.disca { display: flex; gap: 8px; }
+.wait li .nm { min-width: 0; flex: 1; } .wait li .nm .tag { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.mylist { max-width: 760px; } .eqfor { margin-top: 20px; }

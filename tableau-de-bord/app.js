@@ -796,6 +796,97 @@ const HelikeSyntaxe = (() => {
   return { BASES, build, split };
 })();
 
+/* Listes de bases par discipline, pour commencer un plan de recherche.
+   Chaque liste vient des guides de bibliothèques universitaires cités (consultés en décembre 2026), limités aux bases qu'Helike sait consigner.
+   À vérifier avec sa bibliothèque : l'accès dépend de l'établissement. */
+const HelikeListes = (() => {
+  // Bases offertes sur une ou plusieurs plateformes : re les reconnaît dans « plateforme base » du journal, on = où les trouver.
+  // Une base absente d'ici porte le nom de sa plateforme (JSTOR, Scopus…).
+  const B = {
+    __proto__: null,
+    ERIC: [/\bERIC\b/, 'ERIC.ed.gov (IES)', 'ProQuest', 'EBSCOhost'],
+    'Education Source': [/Education Source/i, 'EBSCOhost'],
+    'APA PsycInfo': [/Psyc\s?Info|\(PsycNet\)/i, 'Ovid', 'APA PsycNet', 'ProQuest', 'EBSCOhost'],
+    'Psychology and Behavioral Sciences Collection': [/Psychology (and|&) Behavioral/i, 'EBSCOhost'],
+    'Child Development & Adolescent Studies': [/Child Development (&|and) Adolescent/i, 'EBSCOhost'],
+    MEDLINE: [/MEDLINE|PubMed/i, 'PubMed', 'Ovid', 'EBSCOhost'],
+    Embase: [/Embase/i, 'Ovid'],
+    CINAHL: [/CINAHL/i, 'EBSCOhost'],
+    SPORTDiscus: [/SPORTDiscus/i, 'EBSCOhost'],
+    AMED: [/\bAMED\b/, 'Ovid', 'EBSCOhost'],
+    'Cochrane Library': [/Cochrane/i, 'Cochrane Library', 'Ovid'],
+    'Global Index Medicus': [/Global Index Medicus/i, 'BVS'],
+    'Social Services Abstracts': [/Social Services Abstracts/i, 'ProQuest'],
+    'Social Work Abstracts': [/Social Work Abstracts/i, 'EBSCOhost', 'Ovid'],
+    'Sociological Abstracts': [/Sociological Abstracts/i, 'ProQuest'],
+    SocINDEX: [/SocINDEX/i, 'EBSCOhost'],
+    'International Bibliography of the Social Sciences (IBSS)': [/International Bibliography of the Social Sciences|\bIBSS\b/i, 'ProQuest'],
+    'Criminal Justice Abstracts': [/Criminal Justice Abstracts/i, 'EBSCOhost'],
+    'NCJRS Abstracts': [/NCJRS|National Criminal Justice Reference/i, 'ProQuest'],
+    'Worldwide Political Science Abstracts': [/Worldwide Political Science/i, 'ProQuest'],
+    'PAIS Index': [/\bPAIS\b/, 'ProQuest'],
+    EconLit: [/EconLit/i, 'ProQuest', 'EBSCOhost'],
+    'Business Source': [/Business Source/i, 'EBSCOhost'],
+    'ABI/INFORM': [/ABI\s?\/\s?INFORM/i, 'ProQuest'],
+    'Canadian Business & Current Affairs (CBCA)': [/\bCBCA\b|Canadian Business (&|and) Current Affairs/i, 'ProQuest'],
+    'Historical Abstracts': [/Historical Abstracts/i, 'EBSCOhost'],
+    'America: History and Life': [/America:? History (and|&) Life/i, 'EBSCOhost'],
+    'International Medieval Bibliography': [/International Medieval Bibliography/i, 'Brepolis'],
+    'Bibliography of British and Irish History': [/British and Irish History/i, 'Brepolis'],
+    'L’Année philologique': [/Ann[ée]e philologique/i, 'Brepolis'],
+    'MLA International Bibliography': [/\bMLA\b/, 'EBSCOhost', 'ProQuest'],
+    'Klapp-Online': [/Klapp/i, 'Klapp-Online'],
+    'Iter Bibliography': [/\bIter\b/, 'EBSCOhost'],
+    'Linguistics and Language Behavior Abstracts (LLBA)': [/\bLLBA\b|Linguistics and Language Behaviou?r/i, 'ProQuest'],
+    'Linguistic Bibliography': [/Linguistic Bibliography/i, 'Brill Bibliographies'],
+    'Philosopher’s Index': [/Philosopher.?s Index/i, 'ProQuest'],
+    'International Bibliography of Art': [/International Bibliography of Art\b/i, 'ProQuest'],
+    'Bibliography of the History of Art (BHA)': [/Bibliography of the History of Art|\bBHA\b/i, 'Primo'],
+    'Art Full Text': [/Art Full Text/i, 'EBSCOhost'],
+    'ARTbibliographies Modern': [/ARTbibliographies/i, 'ProQuest'],
+    'Avery Index to Architectural Periodicals': [/Avery Index/i, 'EBSCOhost'],
+    RILM: [/\bRILM\b/, 'EBSCOhost'],
+    'Music Index': [/Music Index/i, 'EBSCOhost'],
+    Compendex: [/Compendex/i, 'Engineering Village'],
+    Inspec: [/\bInspec\b/i, 'Engineering Village', 'EBSCOhost'],
+    'CAB Abstracts': [/CAB Abstracts|CABI Digital Library/i, 'CABI Digital Library', 'Ovid'],
+    AGRICOLA: [/AGRICOLA/i, 'NAL Search', 'EBSCOhost'],
+    'BIOSIS Citation Index': [/BIOSIS/i, 'Web of Science'],
+    'ProQuest Dissertations & Theses': [/Dissertations (&|and) Theses/i, 'ProQuest'],
+  };
+  // main : la base de départ ; more : selon le sujet ; from : guides suivis
+  const D = [
+    { name: 'Éducation', main: ['ERIC', 'Education Source', 'APA PsycInfo'], more: ['Canadian Business & Current Affairs (CBCA)'], from: [['Université de la Colombie-Britannique', 'https://guides.library.ubc.ca/education/articledatabases']] },
+    { name: 'Psychologie', main: ['APA PsycInfo', 'MEDLINE'], more: ['Psychology and Behavioral Sciences Collection', 'Child Development & Adolescent Studies'], from: [['Université de l’Alberta', 'https://guides.library.ualberta.ca/bsj/arts-sciences-sociales/psychologie'], ['Université Laval', 'https://www.bibl.ulaval.ca/fichiers_site/portails/sciences_sociales/service_social/liste_bases_donnees_thematiques.pdf']] },
+    { name: 'Médecine et santé publique', main: ['MEDLINE', 'Embase', 'Cochrane Library'], more: ['CINAHL', 'APA PsycInfo', 'ClinicalTrials.gov', 'Global Index Medicus'], from: [['Cochrane', 'https://www.cochrane.org/handbook/current/chapter-04'], ['McGill', 'https://libraryguides.mcgill.ca/epib619/selecting-databases']] },
+    { name: 'Sciences infirmières', main: ['CINAHL', 'MEDLINE'], more: ['Cochrane Library', 'Embase', 'APA PsycInfo', 'Trip'], from: [['Université Laval', 'https://www7.bibl.ulaval.ca/sites/default/files/documents/disciplines/sciences-infirmieres/Tableau-bases-de-donnees.pdf']] },
+    { name: 'Réadaptation (ergo, physio, orthophonie)', main: ['CINAHL', 'MEDLINE', 'Cochrane Library'], more: ['Embase', 'AMED', 'APA PsycInfo', 'OTseeker', 'PEDro', 'speechBITE', 'SPORTDiscus'], from: [['Université Laval', 'https://www.bibl.ulaval.ca/fichiers_site/portails/ergotherapie/ERG-1500.pdf'], ['Birmingham City University, physiothérapie', 'https://libguides.bcu.ac.uk/physiotherapy/key-databases'], ['orthophonie', 'https://libguides.bcu.ac.uk/speech-and-language-therapy/key-databases']] },
+    { name: 'Travail social', main: ['Social Services Abstracts', 'Social Work Abstracts', 'Sociological Abstracts'], more: ['APA PsycInfo', 'MEDLINE', 'PAIS Index', 'Famili@'], from: [['Université de Toronto', 'https://guides.library.utoronto.ca/social-work'], ['Université Laval', 'https://www.bibl.ulaval.ca/fichiers_site/portails/sciences_sociales/service_social/liste_bases_donnees_thematiques.pdf']] },
+    { name: 'Sociologie', main: ['Sociological Abstracts', 'SocINDEX'], more: ['International Bibliography of the Social Sciences (IBSS)', 'Social Services Abstracts', 'Social Work Abstracts', 'Criminal Justice Abstracts'], from: [['Université du Nouveau-Brunswick', 'https://lib.unb.ca/guides/sociology']] },
+    { name: 'Criminologie', main: ['Criminal Justice Abstracts', 'NCJRS Abstracts', 'Sociological Abstracts'], more: ['APA PsycInfo', 'Canadian Business & Current Affairs (CBCA)'], from: [['Penn State', 'https://guides.libraries.psu.edu/criminaljustice'], ['Université du Nouveau-Brunswick', 'https://lib.unb.ca/guides/criminology']] },
+    { name: 'Science politique', main: ['Worldwide Political Science Abstracts', 'PAIS Index'], more: ['JSTOR', 'Project MUSE'], from: [['Université du Minnesota', 'https://libguides.umn.edu/political-science']] },
+    { name: 'Économie et gestion', main: ['EconLit', 'Business Source', 'ABI/INFORM'], more: ['PAIS Index', 'International Bibliography of the Social Sciences (IBSS)', 'Canadian Business & Current Affairs (CBCA)', 'JSTOR'], from: [['Université du Nouveau-Brunswick', 'https://lib.unb.ca/guides/economics'], ['Université Laval', 'https://www.bibl.ulaval.ca/fichiers_site/portails/administration/bases-donnees.pdf']] },
+    { name: 'Histoire', main: ['Historical Abstracts', 'America: History and Life', 'JSTOR'], more: ['International Medieval Bibliography', 'Iter Bibliography', 'Bibliography of British and Irish History', 'L’Année philologique', 'HAPI'], from: [['Harvard', 'https://guides.library.harvard.edu/history/secondary']] },
+    { name: 'Études littéraires', main: ['MLA International Bibliography', 'Klapp-Online'], more: ['JSTOR', 'Persée', 'OpenEdition', 'Iter Bibliography'], from: [['Université de Waterloo', 'https://subjectguides.uwaterloo.ca/french/articles']] },
+    { name: 'Linguistique', main: ['Linguistics and Language Behavior Abstracts (LLBA)', 'MLA International Bibliography', 'Linguistic Bibliography'], more: ['BLLDB', 'ERIC'], from: [['McGill', 'https://libraryguides.mcgill.ca/linguistics']] },
+    { name: 'Philosophie', main: ['Philosopher’s Index', 'PhilPapers'], more: ['JSTOR', 'Project MUSE'], from: [['Oklahoma State', 'https://info.library.okstate.edu/philosophy']] },
+    { name: 'Arts et musique', main: ['International Bibliography of Art', 'Art Full Text'], more: ['Bibliography of the History of Art (BHA)', 'ARTbibliographies Modern', 'Avery Index to Architectural Periodicals', 'RILM', 'Music Index', 'JSTOR'], from: [['Johns Hopkins', 'https://guides.library.jhu.edu/art-history/researchtools/articles'], ['UMass Amherst', 'https://guides.library.umass.edu/music']] },
+    { name: 'Génie et informatique', main: ['Compendex', 'IEEE Xplore', 'ACM Digital Library'], more: ['Inspec', 'arXiv', 'MathSciNet'], from: [['Smith College', 'https://libguides.smith.edu/computerscience'], ['Université d’Adélaïde', 'https://libguides.adelaide.edu.au/ecms']] },
+    { name: 'Biologie et environnement', main: ['BIOSIS Citation Index', 'MEDLINE', 'BioOne'], more: ['CAB Abstracts', 'AGRICOLA', 'JSTOR'], from: [['Université du Nevada à Reno', 'https://guides.library.unr.edu/biology']] },
+  ];
+  const ALL = ['Scopus', 'Web of Science', 'Érudit', 'Cairn.info', 'ProQuest Dissertations & Theses', 'theses.fr'];
+  const names = Object.keys(B), hit = (n, platform, base) => B[n][0].test(`${platform} ${base || ''}`);
+  // bases de la liste de l'utilisateur auxquelles une recherche du journal correspond
+  const match = (platform, base, plan) => plan.filter((n) => B[n] && hit(n, platform, base));
+  // où la trouver ; rien à préciser quand elle a son propre site (Cochrane Library)
+  const on = (n) => (B[n] && !B[n].includes(n) ? B[n].slice(1) : []);
+  // déjà suivie sous ce nom, ou sous celui d'une plateforme qui n'offre que cette base (PubMed pour MEDLINE)
+  const MANY = /^(ProQuest|EBSCOhost|Ovid|Web of Science|Brepolis|Primo|NAL Search|Brill Bibliographies|Engineering Village)$/;
+  const same = (n, l) => n === l || (B[n] && !B[l] && !MANY.test(l) && B[n].includes(l));
+  const has = (n, listed) => listed.some((l) => same(n, l) || same(l, n));
+  return { D, ALL, names, match, on, has };
+})();
+
 (async () => {
 'use strict';
 const X = JRExport, PN = JRPins, $ = (id) => document.getElementById(id);
@@ -833,6 +924,8 @@ let prefs = freshPrefs();
 try { prefs = freshPrefs(JSON.parse(localStorage.getItem(PREF) || '{}')); } catch (_) { /* stockage indisponible */ }
 let unsaved = false;
 const UNSAVED = 'Vos derniers ajouts ne sont pas enregistrés dans ce navigateur : son stockage est plein ou bloqué. Cliquez sur « Enregistrer mes ajouts » pour les garder dans un fichier.';
+const LI = HelikeListes;
+let disc = -1, discPick = new Set(); // liste par discipline ouverte, et cases cochées
 const savePrefs = () => {
   try { localStorage.setItem(PREF, JSON.stringify(prefs)); if (unsaved) { unsaved = false; say(''); } } catch (_) { unsaved = true; say(UNSAVED); }
   return !unsaved;
@@ -893,39 +986,47 @@ const setMine = (key, v, draw = true) => { prefs[key][project] = v; savePrefs();
 
 /* ---------- Lecture du projet ---------- */
 const sig = (e) => JSON.stringify([e.platform, e.base, e.equation.trim(), e.filters.filter((f) => !f.dom).map((f) => f.label + '=' + f.value).sort()]);
+// Ligne(s) du tableau où ranger une recherche : la base de la liste si on la reconnaît (ERIC sur ProQuest → ERIC), sinon la plateforme
+const rowsOf = (platform, base, plan) => { const m = LI.match(platform, base, plan); return m.length ? m : [platform]; };
 function read() {
   const es = entries.filter((e) => e.project === project), ps = pins.filter((p) => p.project === project);
   const days = [...new Set([...es, ...ps].map((x) => dayKey(x.createdAt)))].sort();
   const plan = planOf(), pinN = new Map();
-  ps.forEach((p) => new Set(p.sources.map((x) => x.platform)).forEach((n) => pinN.set(n, (pinN.get(n) || 0) + 1)));
+  const at = new Map(es.map((e) => [e, rowsOf(e.platform, e.base, plan)])), used = new Set(es.map((e) => e.platform)), lists = new Map();
+  at.forEach((names, e) => names.forEach((n) => { if (!lists.has(n)) lists.set(n, []); lists.get(n).push(e); }));
+  const from = new Map(ps.map((p) => [p, [...new Set(p.sources.filter((x) => x.platform).flatMap((x) => rowsOf(x.platform, x.base, plan)))]]));
+  from.forEach((names) => names.forEach((n) => pinN.set(n, (pinN.get(n) || 0) + 1)));
   const limit = new Date(); limit.setMonth(limit.getMonth() - STALE_MONTHS);
   const totals = X.totals(es);
-  const bases = [...new Set([...es.map((e) => e.platform), ...plan])].map((name) => {
-    const list = es.filter((e) => e.platform === name), fin = list.filter((e) => e.final && !e.ai);
+  const bases = [...new Set([...lists.keys(), ...plan.filter((n) => lists.has(n) || !used.has(n))])].map((name) => {
+    const list = lists.get(name) || [], fin = list.filter((e) => e.final && !e.ai);
     const ai = list.length > 0 && list.every((e) => e.ai);
     // une recherche finale est « à jour » si la même recherche a été relancée depuis moins de 6 mois
     const recent = new Set(fin.length ? list.filter((e) => new Date(e.createdAt) >= limit).map(sig) : []), old = fin.filter((f) => !recent.has(sig(f)));
-    const row = totals.rows.find((r) => r.platform === name);
+    const own = X.totals(list), n = own.rows.filter((r) => r.count != null);
+    const shared = fin.some((e) => at.get(e).length > 1); // recherche lancée dans plusieurs bases à la fois : un seul nombre pour toutes
     const state = ai ? 'ai' : !list.length ? 'plan' : !fin.length ? 'open' : old.length ? 'old' : 'ok';
-    return { name, list, fin, old, state, planned: plan.includes(name), count: row ? row.count : null, approx: row && row.approx, missing: row ? row.missing : 0, pins: pinN.get(name) || 0, icon: (list.find((e) => e.icon) || {}).icon };
+    return { name, list, fin, old, state, planned: plan.includes(name), count: n.length ? own.total : null, approx: own.approx, missing: own.missing.length, overlap: own.overlap.length > 0, shared, pf: list.length ? list.at(-1).platform : LI.on(name)[0] || name, pins: pinN.get(name) || 0, icon: (list.find((e) => e.icon) || {}).icon };
   });
   const rank = { ok: 0, old: 1, open: 2, plan: 3, ai: 4 };
   bases.sort((a, b) => rank[a.state] - rank[b.state] || a.name.localeCompare(b.name, 'fr'));
   // la liste de l'utilisateur : bases prévues et bases déjà consultées, sauf celles qu'il en a retirées
   const listed = bases.filter((b) => b.state !== 'ai' && !skipOf().includes(b.name));
-  return { es, ps, days, bases: bases.filter((b) => b.list.length), waiting: listed.filter((b) => b.state === 'plan'), totals, listed,
+  return { es, ps, days, from, bases: bases.filter((b) => b.list.length), waiting: listed.filter((b) => b.state === 'plan'), totals, listed,
     seen: listed.filter((b) => b.list.length).length, final: listed.filter((b) => b.fin.length).length };
 }
 
 function todo(d) {
   const out = [], go = (b) => btn('act', 'Voir les équations', () => { eqBase = b; show('equations'); });
+  const said = new Set(); // une recherche lancée dans plusieurs bases n'est rappelée qu'une fois
   d.listed.filter((b) => b.state === 'old').forEach((b) => b.old.forEach((f) => {
+    if (said.has(f)) return; said.add(f);
     const a = f.url ? el('a', 'act', 'Relancer') : null;
     if (a) Object.assign(a, { href: f.url, target: '_blank', rel: 'noopener' });
     out.push([`Relancer la recherche finale dans ${b.name}`, `Elle date du ${long(f.createdAt)}, ${ago(f.createdAt)}. Des textes ont pu paraître depuis.`, a]);
   }));
   d.bases.filter((b) => b.missing).forEach((b) => out.push([`Saisir le nombre de résultats dans ${b.name}`, 'Une recherche finale n’a pas de nombre : elle manque au total.', go(b.name)]));
-  d.totals.overlap.forEach((n) => out.push([`Vérifier les recherches finales dans ${n}`, 'Deux ont la même équation : leurs résultats se recoupent dans le total.', go(n)]));
+  d.bases.filter((b) => b.overlap).forEach((b) => out.push([`Vérifier les recherches finales dans ${b.name}`, 'Deux ont la même équation : leurs résultats se recoupent dans le total.', go(b.name)]));
   d.listed.filter((b) => b.state === 'open').forEach((b) => out.push([`Choisir la recherche finale dans ${b.name}`, `${s(b.list.length, 'recherche')}, aucune marquée d’une étoile dans Helike.`, go(b.name)]));
   const fresh = d.ps.filter((p) => !p.exportedAt).length;
   if (fresh) out.push([`Envoyer ${s(fresh, 'texte épinglé', 'textes épinglés')} dans Zotero ou EndNote`, 'Dans le journal Helike, bouton Exporter.', null]);
@@ -937,7 +1038,8 @@ const STATE = {
   ok: ['ok', 'Recherche finale choisie'], old: ['warn', 'Recherche finale à relancer'], open: ['warn', 'Recherche finale à choisir'],
   plan: ['', 'À consulter'], ai: ['', 'Outil IA, hors du total'],
 };
-const badge = (b) => JRBadges.platformBadge(b.name, b.icon);
+const badge = (b) => JRBadges.platformBadge(b.pf || b.name, b.icon);
+const where = (n) => { const l = LI.on(n); return l.length ? 'sur ' + (l.length > 1 ? l.slice(0, -1).join(', ') + ' ou ' + l.at(-1) : l[0]) : ''; };
 const eqEl = (text) => el('span', 'eq', ...JREquation.eqNodes(text));
 
 function tipFor(node, build) {
@@ -950,6 +1052,32 @@ function tipFor(node, build) {
   const off = () => { $('tip').hidden = true; };
   node.addEventListener('mouseenter', on); node.addEventListener('focus', on);
   node.addEventListener('mouseleave', off); node.addEventListener('blur', off);
+}
+
+// Partir d'une liste par discipline (vue d'ensemble et préparation)
+const KNOWN = [...new Set([...LI.names, ...PLATFORMS])].sort((a, b) => a.localeCompare(b, 'fr'));
+function discBox(d) {
+  const listed = [...d.listed.map((b) => b.name), ...planOf()], D = LI.D[disc];
+  const sel = el('select', '', Object.assign(el('option', '', 'Partir d’une discipline…'), { value: -1 }), ...LI.D.map((x, i) => [x, i]).sort((a, b) => a[0].name.localeCompare(b[0].name, 'fr')).map(([x, i]) => Object.assign(el('option', '', x.name), { value: i })));
+  sel.id = 'disc'; sel.value = disc; sel.setAttribute('aria-label', 'Listes de bases par discipline');
+  sel.addEventListener('change', () => { disc = Number(sel.value); discPick = new Set(LI.D[disc] ? LI.D[disc].main.filter((n) => !LI.has(n, listed)) : []); render(); $('disc').focus(); });
+  const box = el('div', 'disc', sel); if (!D) return box;
+  const add = btn('act main-act', '', () => {
+    const l = [...discPick]; prefs.skip[project] = skipOf().filter((n) => !l.includes(n));
+    disc = -1; discPick = new Set(); setPlan([...planOf(), ...l]); $('disc').focus();
+  });
+  const count = () => { add.textContent = discPick.size ? `Ajouter ${s(discPick.size, 'base')}` : 'Aucune base cochée'; add.disabled = !discPick.size; };
+  const group = (title, list) => el('fieldset', '', el('legend', '', title), ...list.map((n) => {
+    const there = LI.has(n, listed), c = Object.assign(el('input'), { type: 'checkbox', checked: there || discPick.has(n), disabled: there });
+    c.addEventListener('change', () => { if (c.checked) discPick.add(n); else discPick.delete(n); count(); });
+    return el('label', there ? 'there' : '', c, el('span', '', n, el('em', '', there ? 'déjà dans votre liste' : where(n))));
+  }));
+  count();
+  const links = D.from.flatMap(([n, href], i) => [i ? ', ' : '', Object.assign(el('a', '', n), { href, target: '_blank', rel: 'noopener' })]);
+  box.append(el('div', 'discp', group('Pour commencer', D.main), group('Selon votre sujet', D.more), group('Dans toutes les disciplines', LI.ALL),
+    el('p', 'muted', 'D’après les guides de : ', ...links, '. Les bases de la dernière section sont une suggestion d’Helike. L’accès dépend de votre bibliothèque : elle peut aussi vous conseiller.'),
+    el('div', 'disca', add, btn('act', 'Fermer', () => { disc = -1; render(); $('disc').focus(); }))));
+  return box;
 }
 
 function vue(d) {
@@ -984,22 +1112,23 @@ function vue(d) {
   const wait = el('div', 'wait', el('h2', '', 'Bases à consulter'));
   if (d.waiting.length) wait.append(el('ul', '', ...d.waiting.map((b) => {
     const x = btn('x', '✕', () => setPlan(planOf().filter((k) => k !== b.name))); x.title = 'Retirer de la liste'; x.setAttribute('aria-label', `Retirer ${b.name} de la liste`);
-    const go = HOME[b.name] ? Object.assign(el('a', 'act', 'Ouvrir'), { href: HOME[b.name], target: '_blank', rel: 'noopener' }) : null;
-    return el('li', '', badge(b), el('strong', '', b.name), go, x);
+    const home = HOME[b.name] || (LI.on(b.name).length === 1 || ['ERIC', 'MEDLINE'].includes(b.name) ? HOME[LI.on(b.name)[0]] : null);
+    const go = home ? Object.assign(el('a', 'act', 'Ouvrir'), { href: home, target: '_blank', rel: 'noopener' }) : null;
+    return el('li', '', badge(b), el('div', 'nm', el('strong', '', b.name), where(b.name) ? el('span', 'tag', where(b.name)) : null), go, x);
   })));
   else wait.append(el('p', 'empty', n ? 'Toutes les bases de votre liste ont été consultées.' : 'Ajoutez les bases que vous comptez consulter pour suivre votre progression.'));
   const inp = Object.assign(el('input'), { type: 'text', id: 'planInput', placeholder: 'Ajouter une base…' });
   inp.setAttribute('list', 'pfList'); inp.setAttribute('aria-label', 'Ajouter une base à consulter');
   const form = el('form', 'addb', inp, el('button', '', 'Ajouter'), el('datalist', ''));
-  form.lastChild.id = 'pfList'; form.lastChild.append(...PLATFORMS.filter((p) => !d.listed.some((b) => b.name === p)).map((p) => Object.assign(el('option'), { value: p })));
+  form.lastChild.id = 'pfList'; form.lastChild.append(...KNOWN.filter((p) => !d.listed.some((b) => b.name === p)).map((p) => Object.assign(el('option'), { value: p })));
   form.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const v = inp.value.trim().slice(0, 100); if (!v) return;
-    const name = PLATFORMS.find((p) => p.toLowerCase() === v.toLowerCase()) || v;
+    const name = KNOWN.find((p) => p.toLowerCase() === v.toLowerCase()) || v;
     if (skipOf().includes(name)) prefs.skip[project] = skipOf().filter((k) => k !== name);
     setPlan([...planOf(), name]); $('planInput').focus();
   });
-  wait.append(form);
+  wait.append(form, discBox(d));
   const day = d.days.at(-1), right = el('div', 'last');
   if (day) {
     const es = d.es.filter((e) => dayKey(e.createdAt) === day), n = noteOf(day);
@@ -1028,11 +1157,12 @@ function vue(d) {
       c.setAttribute('aria-label', `${b.name}, ${long(dayDate(x))} : ${s(es.length, 'recherche')}${fin ? ', dont la recherche finale' : ''}`);
       tipFor(c, () => es.map((e) => el('p', '', e.final ? '★ ' : '', eqEl(e.equation), el('span', 'muted', '  ' + (e.ai ? 'outil IA' : e.count == null ? 'nombre inconnu' : s(e.count, 'résultat'))))));
       td.append(c); return td;
-    }), el('td', 'r', b.count == null ? '–' : num(b.count) + (b.approx ? ' env.' : '')), el('td', 'r', b.pins ? num(b.pins) : '–'));
+    }), el('td', 'r', b.count == null ? '–' : num(b.count) + (b.approx ? ' env.' : '') + (b.shared ? ' *' : '')), el('td', 'r', b.pins ? num(b.pins) : '–'));
   });
   const sc = el('div', 'scroll', el('table', '', el('thead', '', head), el('tbody', '', ...rows)));
   const swatch = (bg, t) => { const i = el('i'); i.style.cssText = bg; return el('span', '', i, t); };
   const key = el('p', 'key', swatch('background:var(--accent)', 'nombre de recherches ce jour-là'), swatch('background:var(--gold)', 'dont la recherche finale'),
+    d.bases.some((b) => b.shared) ? el('span', '', '* nombre commun à plusieurs bases interrogées ensemble') : null,
     d.bases.some((b) => b.state === 'ai') ? swatch('border:1.5px solid var(--muted)', 'outil IA') : null);
   setTimeout(() => { sc.scrollLeft = sc.scrollWidth; });
   return [figs, el('div', 'next', left, el('div', '', wait, right)), ...(d.bases.length ? [el('h2', '', 'Le parcours, base par base'), sc, key] : [])];
@@ -1117,7 +1247,7 @@ function seances(d) {
 function bilan(d) {
   const L = [project, `Bilan du ${long(new Date())}`, ''];
   L.push(`Bases consultées : ${num(d.seen)} sur ${num(d.listed.length)}`, `Recherches finales choisies : ${num(d.final)} sur ${num(d.listed.length)}`, `Notices repérées (recherches finales, avant doublons) : ${num(d.totals.total)}`, `Textes épinglés : ${num(d.ps.length)}`, '', 'Par base');
-  [...d.bases, ...d.waiting].forEach((b) => L.push(`- ${b.name} : ${STATE[b.state][1].toLowerCase().replace('outil ia', 'outil IA')}${b.count != null ? `, ${s(b.count, 'notice')}` : ''}`));
+  [...d.bases, ...d.waiting].forEach((b) => L.push(`- ${b.name} : ${STATE[b.state][1].toLowerCase().replace('outil ia', 'outil IA')}${b.count != null ? `, ${s(b.count, 'notice')}${b.shared ? ' (nombre commun à plusieurs bases)' : ''}` : ''}`));
   const t = todo(d); if (t.length) L.push('', 'À faire ensuite', ...t.map((x) => '- ' + x[0]));
   return L.join('\n');
 }
@@ -1139,7 +1269,7 @@ function columns(rows, label) {
 }
 function stats(d) {
   if (!d.ps.length) return [el('p', 'empty', 'Les statistiques apparaîtront dès le premier texte épinglé dans Helike.')];
-  const from = (p) => [...new Set(p.sources.map((x) => x.platform).filter(Boolean))];
+  const from = (p) => d.from.get(p);
   const names = [...new Set([...d.bases.map((b) => b.name), ...d.ps.flatMap(from)])];
   const rows = names.map((name) => {
     const ps = d.ps.filter((p) => from(p).includes(name)), only = ps.filter((p) => from(p).length === 1).length;
@@ -1154,7 +1284,7 @@ function stats(d) {
       a.style.width = r.only / max * 100 + '%'; c.style.width = (r.n - r.only) / max * 100 + '%';
       if (r.only) track.append(a); if (r.n - r.only) track.append(c);
       const cell = el('div', 'barcell', track, el('b', '', num(r.n)));
-      return el('tr', '', el('td', '', el('div', 'base', JRBadges.platformBadge(r.name, r.b && r.b.icon), el('strong', '', r.name))), el('td', 'w', cell), el('td', 'r', num(r.only)), el('td', 'r', num(r.runs)));
+      return el('tr', '', el('td', '', el('div', 'base', r.b ? badge(r.b) : JRBadges.platformBadge(r.name), el('strong', '', r.name))), el('td', 'w', cell), el('td', 'r', num(r.only)), el('td', 'r', num(r.runs)));
     })));
   const sw = (cls, t) => el('span', '', el('i', cls), t);
   const notes = [orphan ? `${s(orphan, 'texte')} sans provenance connue.` : '', guessed ? `${s(guessed, 'provenance supposée', 'provenances supposées')} par Helike.` : ''].filter(Boolean).join(' ');
@@ -1345,7 +1475,7 @@ function prepa(d) {
     return el('label', '', c, JRBadges.platformBadge(b.base), el('span', '', b.name, b.sur ? el('em', '', ' sur ' + b.sur) : null));
   }));
   // les bases cochées qui manquent à la liste suivie dans la vue d'ensemble
-  const want = [...new Set(SY.BASES.filter((b) => g.bases.includes(b.id)).map((b) => b.base))].filter((n) => !d.listed.some((b) => b.name === n));
+  const want = [...new Set(SY.BASES.filter((b) => g.bases.includes(b.id)).map((b) => (LI.names.includes(b.name) ? b.name : b.base)))].filter((n) => !LI.has(n, d.listed.map((b) => b.name)));
   const follow = want.length ? btn('act', `Suivre ${want.length > 1 ? 'ces bases' : 'cette base'} dans la vue d’ensemble`, () => { prefs.skip[project] = skipOf().filter((n) => !want.includes(n)); setPlan([...planOf(), ...want]); }) : null;
 
   function card(b) {
@@ -1373,7 +1503,9 @@ function prepa(d) {
   return [
     step(1, 'Votre question', q),
     step(2, 'Vos concepts', el('p', 'lead', 'Un concept par idée de la question. Dans un concept, les termes sont reliés par OR ; les concepts sont reliés par AND.'), lang, el('div', 'concepts', ...cards), add),
-    step(3, 'Vos bases', picks, follow),
+    step(3, 'Vos bases', el('p', 'lead', 'Composez la liste des bases à consulter. Vous suivrez votre progression dans la vue d’ensemble.'), discBox(d),
+      d.listed.length ? el('p', 'mylist', el('b', '', 'Votre liste : '), d.listed.map((b) => b.name).join(', ')) : null,
+      el('p', 'lead eqfor', 'Helike peut écrire l’équation pour ces bases :'), picks, follow),
     step(4, 'Vos équations', el('p', 'lead', 'Copiez, collez dans la base, lancez : Helike consigne la recherche. Relisez toujours l’équation avant de vous y fier.'), eqs),
     step(5, 'Vos repères', el('div', 'marks5', field('Nombre de textes visé (facultatif)', goal), el('div', '', el('span', '', nw ? s(nw, 'article témoin', 'articles témoins') : 'Aucun article témoin'), btn('act', nw ? 'Voir' : 'En ajouter', () => { show('verif'); $('witInput').focus(); })))),
     ...(project in prefs.guide && !d.es.length && !d.ps.length ? [btn('link', 'Supprimer cette préparation…', function () {
@@ -1384,7 +1516,7 @@ function prepa(d) {
 }
 
 const VIEWS = { vue, prepa, equations, seances, stats, verif };
-function show(v) { creating = false; prefs.view = v; savePrefs(); render(); scrollTo(0, 0); }
+function show(v) { creating = false; disc = -1; prefs.view = v; savePrefs(); render(); scrollTo(0, 0); }
 function render() {
   const d = read(), v = VIEWS[prefs.view] ? prefs.view : 'vue';
   document.querySelectorAll('.tabs button').forEach((b) => { b.classList.toggle('on', b.dataset.view === v); b.setAttribute('aria-selected', String(b.dataset.view === v)); });
@@ -1456,7 +1588,7 @@ $('wipeYes').addEventListener('click', async () => {
 // effacé depuis un autre onglet : celui-ci ne doit pas réécrire l'ancien contenu
 addEventListener('storage', (ev) => { if (ev.key === PREF && ev.newValue === null) location.reload(); });
 $('newBtn').addEventListener('click', () => { prefs.view = 'prepa'; creating = true; render(); scrollTo(0, 0); $('newName').focus(); });
-$('project').addEventListener('change', (ev) => { creating = false; project = ev.target.value; prefs.project = project; eqBase = ''; allTodo = false; savePrefs(); render(); });
+$('project').addEventListener('change', (ev) => { creating = false; disc = -1; project = ev.target.value; prefs.project = project; eqBase = ''; allTodo = false; savePrefs(); render(); });
 $('copyBtn').addEventListener('click', async () => {
   const c = $('copyBtn');
   try { await navigator.clipboard.writeText(bilan(read())); c.textContent = 'Bilan copié'; } catch (_) { c.textContent = 'Copie refusée'; }
