@@ -20,7 +20,8 @@
     <li>Pour chaque recherche lancée sur une plateforme prise en charge : la plateforme, la base de données, l'équation, les filtres, le nombre de résultats, l'adresse de la page de résultats, la date et l'heure, ainsi que l'icône du site.</li>
     <li>Pour les outils d'IA de recherche (Consensus, LeapSpace, Undermind, Asta) : la question posée, le mode et les filtres choisis, ainsi que les requêtes et les nombres d'articles que l'outil affiche pendant sa réponse ; pour Undermind, le titre de la recherche et les précisions que vous apportez dans la conversation ; pour Asta, les critères de pertinence que l'outil affiche. Les réponses rédigées par l'outil ne sont pas enregistrées.</li>
     <li>Pour chaque texte que vous épinglez : ses informations bibliographiques telles qu'elles figurent sur la page de l'article (titre, auteurs, revue ou livre, année, volume, numéro, pages, DOI ou ISBN, résumé, adresse de la page) et la recherche qui l'a fait trouver, ainsi que la note que vous y ajoutez. La page elle-même n'est jamais gardée.</li>
-    <li>Ce que vous saisissez vous-même : nom de projet, notes, recherches marquées comme finales.</li>
+    <li>Ce que vous saisissez vous-même : nom de projet, notes, recherches marquées comme finales, et vos réponses au rapport complet (sites consultés, références vérifiées, personnes contactées, obstacles, etc.).</li>
+    <li>Sur ProQuest, EBSCOhost et Web of Science, l'historique de recherche que la base affiche (équations et limites de chaque ligne), pour remplacer un renvoi comme «&nbsp;S1 AND S2&nbsp;» par les équations complètes. Il est gardé à part du journal, dans l'onglet seulement : Helike ne s'en sert plus après 4 heures, et il disparaît quand vous fermez l'onglet. Il n'est ni lu ni gardé quand Helike est en pause ou sans projet actif. Après une reprise, si la base affiche encore ses anciennes lignes, Helike peut les lire.</li>
     <li>Vos réglages : langue, thème (automatique, clair ou sombre), projet actif, liste de vos projets, pause de la capture, date de la dernière sauvegarde, proxys de bibliothèque autorisés.</li>
   </ul>
   <p>Helike ne lit que les pages des plateformes prises en charge, et seulement pour y relever ces informations. Il lit ce qui est déjà affiché à l'écran : il n'envoie aucune requête aux plateformes pour les obtenir. Exception voulue par vous : la page d'un article que vous ouvrez dans le popup pour l'épingler, sur n'importe quel site, est lue à ce moment-là seulement, par l'autorisation «&nbsp;onglet actif&nbsp;», sans aucune requête réseau ni service extérieur.</p>
@@ -51,7 +52,7 @@
   </ul>
 
   <h2>Conservation et suppression</h2>
-  <p>Vos données restent tant que vous les gardez. Vous pouvez supprimer une recherche, ou un projet entier avec ses recherches et ses textes épinglés, depuis la page du journal. Désinstaller Helike efface le journal ; les fichiers d'export et de sauvegarde déjà enregistrés restent sur votre ordinateur, et vous pouvez les supprimer vous-même.</p>
+  <p>Vos données restent tant que vous les gardez. Vous pouvez supprimer une recherche, ou un projet entier avec ses recherches, ses textes épinglés et ses réponses au rapport complet, depuis la page du journal. Les réponses écrites avec «&nbsp;Tous les projets&nbsp;» sont effacées avec le dernier projet ; s'il en reste d'autres, Helike vous demande quoi en faire. Désinstaller Helike efface le journal ; les fichiers d'export et de sauvegarde déjà enregistrés restent sur votre ordinateur, et vous pouvez les supprimer vous-même.</p>
 
   <h2>Formulaire de suggestions</h2>
   <p>Le lien «&nbsp;Une suggestion, un bug, une plateforme à ajouter&nbsp;? Écrivez-nous&nbsp;» du popup et du journal ouvre un formulaire Google Forms dans un nouvel onglet. Helike n'y transmet aucune donnée. Ce que vous écrivez dans ce formulaire est envoyé seulement si vous cliquez sur «&nbsp;Envoyer&nbsp;», et il est alors traité par Google selon ses propres règles. Aucune adresse courriel n'est demandée.</p>
@@ -69,7 +70,8 @@
       <li>For each search run on a supported platform: the platform, database, search string, filters, result count, address of the results page, date and time, and the site's icon.</li>
       <li>For AI research tools (Consensus, LeapSpace, Undermind, Asta): the question asked, the mode and filters chosen, and the queries and paper counts the tool shows while it answers; for Undermind, the search title and the clarifications you give in the conversation; for Asta, the relevance criteria the tool displays. Answers written by the tool are not recorded.</li>
       <li>For each text you pin: its bibliographic details as shown on the article page (title, authors, journal or book, year, volume, issue, pages, DOI or ISBN, abstract, page address) and the search that found it, plus any note you add. The page itself is never kept.</li>
-      <li>What you enter yourself: project name, notes, searches marked as final.</li>
+      <li>What you enter yourself: project name, notes, searches marked as final, and your answers to the full report (websites consulted, references checked, people contacted, obstacles, etc.).</li>
+      <li>On ProQuest, EBSCOhost and Web of Science, the search history shown by the database (search string and limits of each line), to replace a reference such as “S1 AND S2” with the full search strings. It is kept apart from the log, in the tab only: Helike stops using it after 4 hours, and it disappears when you close the tab. It is neither read nor kept while Helike is paused or has no active project. After you resume, if the database still shows its earlier lines, Helike can read them.</li>
       <li>Your settings: language, theme (automatic, light or dark), active project, list of your projects, capture pause, date of the last backup, allowed library proxies.</li>
     </ul>
     <p>Helike only reads pages of the supported platforms, and only to record this information. It reads what is already shown on screen: it sends no request to the platforms to obtain it. Deliberate exception at your request: the page of an article you open the popup on to pin it, on any site, is read at that moment only, through the “active tab” permission, with no network request and no outside service.</p>
@@ -100,7 +102,7 @@
     </ul>
 
     <h2>Retention and deletion</h2>
-    <p>Your data stays as long as you keep it. You can delete one search, or a whole project with its searches and pinned texts, from the log page. Uninstalling Helike erases the log; export and backup files already saved stay on your computer, and you can delete them yourself.</p>
+    <p>Your data stays as long as you keep it. You can delete one search, or a whole project with its searches, pinned texts and full report answers, from the log page. Answers written with “All projects” are erased with the last project; if other projects remain, Helike asks you what to do with them. Uninstalling Helike erases the log; export and backup files already saved stay on your computer, and you can delete them yourself.</p>
 
     <h2>Feedback form</h2>
     <p>The “A suggestion, a bug, a platform to add? Write to us” link in the popup and the log opens a Google Forms form in a new tab. Helike passes no data to it. What you write in the form is sent only if you click “Submit”, and is then handled by Google under its own terms. No email address is requested.</p>

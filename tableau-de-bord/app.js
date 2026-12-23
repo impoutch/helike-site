@@ -108,6 +108,7 @@
       'restored': (n) => `${n} ${pl(n, 'recherche restaurée', 'recherches restaurées')}.`,
       'unreadable': (m) => 'Fichier illisible : ' + m,
       'delproj.confirm': (p, n, m) => `Supprimer définitivement le projet « ${p} » : ${n ? pl(n, 'sa recherche', `ses ${n} recherches`) : 'aucune recherche'} et ${m ? pl(m, 'son texte épinglé', `ses ${m} textes épinglés`) : 'aucun texte épinglé'} ? Les autres projets ne sont pas touchés. Cette action est irréversible.`,
+      'delproj.answers': 'Des réponses au rapport complet ont été écrites avec « Tous les projets ». Elles peuvent parler du projet supprimé. Les effacer aussi ? « Annuler » les garde.',
       'file.annex': 'helike-rapport-standard',
       'file.over': 'helike-rapport-court',
       'file.csv': 'helike-journal',
@@ -392,6 +393,7 @@
       'restored': (n) => `${n} ${pl(n, 'search', 'searches')} restored.`,
       'unreadable': (m) => 'Unreadable file: ' + m,
       'delproj.confirm': (p, n, m) => `Permanently delete the project “${p}”: ${n ? pl(n, 'its search', `its ${n} searches`) : 'no searches'} and ${m ? pl(m, 'its pinned text', `its ${m} pinned texts`) : 'no pinned texts'}? Other projects are not affected. This can't be undone.`,
+      'delproj.answers': 'Some full report answers were written with “All projects”. They may mention the deleted project. Erase them too? “Cancel” keeps them.',
       'file.annex': 'helike-standard-report',
       'file.over': 'helike-short-report',
       'file.csv': 'helike-log',
@@ -788,8 +790,12 @@
   // L'équation exacte de ProQuest reste enregistrée telle quelle (equationRaw).
   // noft(…) = « partout, sauf texte intégral », ajouté par ProQuest autour de chaque terme : retiré de l'affichage seulement.
   // Un groupe garde ses parenthèses : noft(a) AND noft(b OR c) → a AND (b OR c)
+  // Au-delà de ce que Helike relève sur une page (20 000 caractères), l'équation vient d'une sauvegarde modifiée :
+  // laissée telle quelle, la mise en forme prendrait plusieurs secondes à chaque ouverture du journal.
+  const EQ_MAX = 20000;
   function stripNoft(eq) {
     let s = String(eq || '');
+    if (s.length > EQ_MAX) return s;
     let from = 0;
     for (;;) {
       const m = /\bnoft\(/gi;
@@ -2320,16 +2326,21 @@ ${body}
   // from, to : ne rendre qu'une partie de l'équation, en tenant compte des guillemets ouverts avant
   function eqNodes(text, from = 0, to = text.length) {
     const out = [];
+    // très longue : sans crénage, sinon un mot de plusieurs milliers de lettres prend des secondes à mettre en page
+    const long = text.length > 5000;
     const push = (a, b, op) => {
       a = Math.max(a, from); b = Math.min(b, to);
       if (a >= b) return;
-      if (!op) { out.push(document.createTextNode(text.slice(a, b))); return; }
+      if (!op && !long) { out.push(document.createTextNode(text.slice(a, b))); return; }
       const s = document.createElement('span');
-      s.className = 'op';
+      if (op) s.className = 'op';
+      if (long) s.style.fontKerning = 'none';
       s.textContent = text.slice(a, b);
       out.push(s);
     };
     let at = 0;
+    // plus longue que ce que Helike relève (sauvegarde modifiée) : texte simple, la recherche des opérateurs figerait la page
+    if (text.length > 20000) { push(0, text.length, false); return out; }
     for (const m of text.matchAll(RE)) {
       if (!/^\p{L}/u.test(m[0])) continue; // expression entre guillemets
       push(at, m.index, false);
