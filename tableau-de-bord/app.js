@@ -1791,7 +1791,7 @@ ${body}
     return '\ufeff' + rows.map((r) => r.map(X.csvCell).join(';')).join('\r\n');
   }
 
-  globalThis.JRAnnex = { fullHTML, fullDocx, fullCSV, toHTML, toDocx, overviewHTML, overviewDocx, overviewCSV };
+  globalThis.JRAnnex = { parts: { zip, para, run, wrapDocument, CONTENT_TYPES, ROOT_RELS, DOC_RELS, STYLES, coreXML, xesc }, fullHTML, fullDocx, fullCSV, toHTML, toDocx, overviewHTML, overviewDocx, overviewCSV };
 })();
 
 /* Helike — textes épinglés : stockage, doublons, provenance et export RIS (Zotero, EndNote…).
@@ -2411,6 +2411,7 @@ globalThis.HelikeDemo = () => {
     data: { entries: E, pins }, project: P,
     plan: ['Érudit', 'Cairn.info', 'ERIC.ed.gov (IES)', 'PubMed', 'ProQuest', 'APA PsycNet', 'Web of Science', 'theses.fr'],
     goal: 20,
+    flux: { dup: 187, screen: 424, lost: 2, why: [{ t: 'Autre population', n: 9 }, { t: 'Autre sujet', n: 7 }, { t: 'Pas de données sur la réussite scolaire', n: 4 }] },
     guide: {
       q: 'Quel est le lien entre le sommeil et la réussite scolaire ?',
       qs: [{ q: 'Quel est le lien entre le sommeil et la réussite scolaire chez les adolescents ?', at: at(61, 15, 20), why: 'Les études sur les adolescents sont les plus nombreuses.' }], bases: ['pubmed', 'eric', 'psy', 'scopus', 'wos'], own: {},
@@ -2585,6 +2586,189 @@ const HelikeListes = (() => {
   return { many, D, ALL, names, match, on, has };
 })();
 
+/* Diagramme PRISMA 2020 (modèle « bases de données et registres »), d'après Page et al., 2021,
+   https://doi.org/10.1136/bmj.n71 (CC BY 4.0). Libellés français de Helike : il ne s'agit pas d'une traduction officielle.
+   Les résultats par base viennent des recherches finales ; les autres nombres sont saisis, et les soustractions se font ici.
+   Un nombre absent n'est jamais deviné : il reste « n = ? » dans la figure, comme tout ce qui en dépend. */
+globalThis.HelikeFlux = (() => {
+  'use strict';
+  const REG = ['ClinicalTrials.gov'], MAX = 1e8, NS = 'http://www.w3.org/2000/svg';
+  const NUMS = ['dup', 'screen', 'lost'];
+  const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+  const int = (v) => ((typeof v === 'number' || (typeof v === 'string' && /^\s*\d+\s*$/.test(v))) && Number.isInteger(+v) && +v >= 0 && +v <= MAX ? +v : null);
+  const fmt = (n) => n.toLocaleString('fr-CA');
+
+  function clean(a) {
+    const o = obj(a), out = {};
+    for (const k of NUMS) { const n = int(o[k]); if (n != null) out[k] = n; }
+    const add = Object.entries(obj(o.add)).map(([k, v]) => [k.slice(0, 300), int(v)]).filter(([k, v]) => v != null && k !== '__proto__').slice(0, 200);
+    if (add.length) out.add = Object.fromEntries(add);
+    const why = (Array.isArray(o.why) ? o.why : []).map(obj).map((x) => ({ t: typeof x.t === 'string' ? x.t.slice(0, 200) : '', n: int(x.n) })).filter((x) => x.t.trim() || x.n != null).slice(0, 30);
+    if (why.length) out.why = why;
+    return out;
+  }
+
+  /* totals : JRExport.totals des recherches du projet ; a : réponses. bad : champs qui retirent plus que ce qui reste */
+  function compute(totals, a) {
+    const bad = new Set(), minus = (from, n, key) => { if (from == null || n == null) return null; if (n > from) { bad.add(key); return null; } return from - n; };
+    const rows = totals.rows.map((r) => {
+      const add = r.missing ? int(obj(a.add)[r.label]) : null;
+      return { label: r.label, reg: REG.includes(r.platform), approx: r.approx, missing: r.missing, n: r.missing && add == null ? null : (r.count || 0) + (add || 0) };
+    });
+    const sum = (l) => (l.some((r) => r.n == null) ? null : l.reduce((s, r) => s + r.n, 0));
+    const found = rows.length ? sum(rows) : null, dup = int(a.dup);
+    const screened = minus(found, dup, 'dup');
+    const sought = minus(screened, int(a.screen), 'screen'), assessed = minus(sought, int(a.lost), 'lost');
+    const why = (a.why || []).filter((w) => w.t.trim() || w.n != null);
+    const out = why.length && why.every((w) => w.n != null) ? why.reduce((s, w) => s + w.n, 0) : assessed === 0 ? 0 : null;
+    const reports = minus(assessed, out, 'why');
+    return { rows, sum, found, dup, screened, screen: int(a.screen), sought, lost: int(a.lost), assessed, why, out, reports, bad,
+      full: reports != null, approx: rows.filter((r) => r.approx).map((r) => r.label) };
+  }
+
+  /* ---------- La figure ---------- */
+  const W = 700, FS = 13, LH = 18, PAD = 10, FONT = 'Arial, Helvetica, sans-serif', INK = '#1c2230', LINE = '#5a6578';
+  const ctx = document.createElement('canvas').getContext('2d');
+  function wrap(text, width, bold) {
+    ctx.font = `${bold ? 'bold ' : ''}${FS}px ${FONT}`;
+    const lines = []; let cur = '';
+    for (let w of text.split(/ +/)) { // les espaces insécables ne coupent pas
+      const next = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(next).width <= width) { cur = next; continue; }
+      if (cur) lines.push(cur);
+      while (ctx.measureText(w).width > width) { let i = w.length - 1; while (i > 1 && ctx.measureText(w.slice(0, i)).width > width) i--; lines.push(w.slice(0, i)); w = w.slice(i); }
+      cur = w;
+    }
+    return cur ? [...lines, cur] : lines;
+  }
+  const N = (v) => `(n\u00a0=\u00a0${v == null ? '?' : fmt(v)})`;
+  function boxes(c) {
+    const h = (t, n) => ({ t: `${t} ${N(n)}`, b: true }), li = (t, n) => ({ t: `${t} ${N(n)}`, i: 12 });
+    const db = c.rows.filter((r) => !r.reg), reg = c.rows.filter((r) => r.reg), group = (t, l) => (l.length ? [h(t, c.sum(l)), ...l.map((r) => li(r.label, r.n))] : []);
+    return [
+      { stage: 'Identification', left: c.rows.length ? [...group('Résultats trouvés dans les bases de données', db), ...group('Résultats trouvés dans les registres', reg)] : [h('Résultats trouvés dans les bases de données', null)],
+        right: [h('Doublons retirés', c.dup)] },
+      { stage: 'Sélection', left: [h('Résultats triés sur le titre et le résumé', c.screened)], right: [h('Résultats exclus', c.screen)] },
+      { stage: 'Sélection', left: [h('Textes complets recherchés', c.sought)], right: [h('Textes inaccessibles', c.lost)] },
+      { stage: 'Sélection', left: [h('Textes complets lus et évalués', c.assessed)], right: [h('Textes exclus', c.out), ...c.why.map((w) => li(w.t.trim() || 'Motif à préciser', w.n))] },
+      { stage: 'Inclusion', left: [h('Études incluses dans la revue', c.reports)] },
+    ];
+  }
+  function svg(c, title) {
+    const s = document.createElementNS(NS, 'svg'), add = (tag, at, text) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); if (text != null) n.textContent = text; s.append(n); return n; };
+    add('title', {}, title); const bg = add('rect', { x: 0, y: 0, width: W, fill: '#ffffff' });
+    const LX = 40, LW = 310, RX = 396, RW = W - RX - 1, GAP = 26, stages = [];
+    const measure = (lines, w) => { const l = lines.flatMap((x) => wrap(x.t, w - 2 * PAD - (x.i || 0), x.b).map((t) => ({ ...x, t }))); return { l, h: l.length * LH + 2 * PAD }; };
+    const box = (x, y, w, m) => { add('rect', { x, y, width: w, height: m.h, fill: '#ffffff', stroke: LINE, 'stroke-width': 1 }); const off = m.mid ? (m.h - m.l.length * LH) / 2 : PAD; m.l.forEach((k, i) => add('text', { x: x + PAD + (k.i || 0), y: y + off + i * LH + 13, 'font-family': FONT, 'font-size': FS, 'font-weight': k.b ? 'bold' : 'normal', fill: INK }, k.t)); };
+    const arrow = (x1, y1, x2, y2) => { const down = x1 === x2; add('line', { x1, y1, x2: down ? x2 : x2 - 6, y2: down ? y2 - 6 : y2, stroke: LINE, 'stroke-width': 1.3 }); add('path', { d: down ? `M${x2 - 4.5} ${y2 - 8}h9L${x2} ${y2}z` : `M${x2 - 8} ${y2 - 4.5}v9L${x2} ${y2}z`, fill: LINE }); };
+    let y = 1, from = null;
+    for (const r of boxes(c)) {
+      const l = measure(r.left, LW), q = r.right && measure(r.right, RW), last = r.stage === 'Inclusion'; if (last || r.stage === 'Identification') l.h = Math.max(l.h, last ? 78 : 104), l.mid = last; // place du mot dans le bandeau
+      const h = Math.max(l.h, q ? q.h : 0);
+      if (from != null) arrow(LX + LW / 2, from, LX + LW / 2, y);
+      box(LX, y, LW, l); if (q) { box(RX, y, RW, q); const m = y + Math.min(l.h, q.h) / 2; arrow(LX + LW, m, RX, m); }
+      const st = stages.at(-1); if (st && st.t === r.stage) st.y2 = y + h; else stages.push({ t: r.stage, y1: y, y2: y + h });
+      from = y + l.h; y += h + GAP;
+    }
+    const H = Math.ceil(y - GAP + 1);
+    for (const g of stages) {
+      const mid = (g.y1 + g.y2) / 2;
+      add('rect', { x: 1, y: g.y1, width: 26, height: g.y2 - g.y1, rx: 4, fill: '#dfe6f0' });
+      add('text', { x: 14, y: mid, transform: `rotate(-90 14 ${mid})`, dy: 4.5, 'text-anchor': 'middle', 'font-family': FONT, 'font-size': FS, 'font-weight': 'bold', fill: '#1f3a5f' }, g.t);
+    }
+    bg.setAttribute('height', H); for (const [k, v] of Object.entries({ viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': alt(c, title) })) s.setAttribute(k, v);
+    return s;
+  }
+  const alt = (c, title) => `${title}. ${boxes(c).flatMap((r) => [...r.left, ...(r.right || [])]).map((x) => x.t).join(' ; ')}`;
+  const code = (s) => new XMLSerializer().serializeToString(s);
+  // image nette à l'impression : environ 300 points par pouce sur la largeur d'une page
+  const png = (s) => new Promise((ok, ko) => {
+    const im = new Image(), w = s.viewBox.baseVal.width, h = s.viewBox.baseVal.height, z = Math.min(3, 12000 / h);
+    im.onload = () => { const c = document.createElement('canvas'); c.width = Math.round(w * z); c.height = Math.round(h * z); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); c.toBlob((b) => (b ? b.arrayBuffer().then((d) => ok(new Uint8Array(d)), ko) : ko(new Error('image'))), 'image/png'); };
+    im.onerror = () => ko(new Error('image')); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(code(s));
+  });
+
+  const SOURCE = 'Diagramme de flux PRISMA 2020, adapté de Page et al. (2021), https://doi.org/10.1136/bmj.n71';
+  const notes = (c) => [...(c.approx.length ? [`Nombre approximatif affiché par la base : ${c.approx.join(', ')}.`] : []), SOURCE + '.'];
+  const PRINT = '@page { size: A4; margin: 0; } body { margin: 0; padding: 1.6cm 2cm; font: 10pt/1.4 "Times New Roman", Times, serif; color: #111; } h1 { font-size: 14pt; margin: 0 0 .8em; } svg { display: block; width: 100%; height: auto; max-height: 23cm; } p { margin: .8em 0 0; font-size: 9pt; color: #444; }';
+  const esc = (t) => t.replace(/[&<>"]/g, (k) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[k]));
+  const html = (s, c, title) => `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${PRINT}</style></head><body><h1>${esc(title)}</h1>${code(s)}${notes(c).map((n) => `<p>${esc(n)}</p>`).join('')}</body></html>`;
+  function docx(img, s, c, title) {
+    const { zip, para, run, wrapDocument, CONTENT_TYPES, ROOT_RELS, DOC_RELS, STYLES, coreXML, xesc } = JRAnnex.parts, w = s.viewBox.baseVal.width, h = s.viewBox.baseVal.height;
+    const k = Math.min(5943600 / w, 7600000 / h), cx = Math.round(w * k), cy = Math.round(h * k), A = 'http://schemas.openxmlformats.org/drawingml/2006/';
+    const pic = `<w:r><w:drawing><wp:inline xmlns:wp="${A}wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="1" name="Diagramme PRISMA" descr="${xesc(alt(c, title))}"/><a:graphic xmlns:a="${A}main"><a:graphicData uri="${A}picture"><pic:pic xmlns:pic="${A}picture"><pic:nvPicPr><pic:cNvPr id="1" name="diagramme-prisma.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId9"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+    return zip([
+      { name: '[Content_Types].xml', data: CONTENT_TYPES.replace('<Default Extension="xml"', '<Default Extension="png" ContentType="image/png"/><Default Extension="xml"') },
+      { name: '_rels/.rels', data: ROOT_RELS }, { name: 'docProps/core.xml', data: coreXML(title) },
+      { name: 'word/document.xml', data: wrapDocument([para(run(title, { bold: true }), { after: 160, keepNext: true }), para(pic, { after: 120 }), ...notes(c).map((n) => para(run(n, { size: 18, color: '444444' }), {}))]) },
+      { name: 'word/_rels/document.xml.rels', data: DOC_RELS.replace('</Relationships>', '<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/diagramme-prisma.png"/></Relationships>') },
+      { name: 'word/styles.xml', data: STYLES() }, { name: 'word/media/diagramme-prisma.png', data: img },
+    ]);
+  }
+
+  /* ---------- La fenêtre : les nombres à gauche, la figure à droite ---------- */
+  const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids.filter((k) => k != null)); return n; };
+  const btn = (cls, t, fn) => { const b = el('button', cls, t); b.type = 'button'; b.addEventListener('click', fn); return b; };
+  /* totals ; tried : bases consultées sans recherche finale ; ai : vrai si des outils IA ont servi ; answers ; onSave(a) ; onExport(format, svg, calcul) */
+  function open({ totals, tried, ai, answers, title, onSave, onExport }) {
+    document.getElementById('fluxForm')?.remove();
+    const a = structuredClone(answers), dlg = el('dialog', 'psf flux'), fig = el('div', 'fig'), msgs = {}; let calc, picture;
+    dlg.id = 'fluxForm'; dlg.setAttribute('aria-labelledby', 'fluxTitle');
+    const left = { dup: ['found', 'résultats trouvés'], screen: ['screened', 'résultats triés'], lost: ['sought', 'textes recherchés'], why: ['assessed', 'textes lus'] };
+    const draw = () => {
+      const c = compute(totals, clean(a)); calc = c; picture = svg(c, title); fig.replaceChildren(picture);
+      for (const k in msgs) { const [from, name] = left[k], n = c[from]; msgs[k].hidden = !c.bad.has(k); msgs[k].textContent = c.bad.has(k) ? `C’est plus que les ${fmt(n)} ${name}. Vérifiez ce nombre.` : ''; }
+      const many = (n, one, more) => `${fmt(n)}\u00a0${n > 1 ? more : one}`;
+      kept.replaceChildren(...(c.full ? [`${many(c.assessed, 'texte lu', 'textes lus')} − ${many(c.out, 'exclu', 'exclus')} = `, el('b', '', many(c.reports, 'étude retenue', 'études retenues'))] : ['Ce nombre se calcule ici une fois les étapes 1 à 5 remplies.']));
+      rest.textContent = c.full ? '' : 'Les nombres qui manquent restent « n = ? » dans la figure.'; rest.hidden = c.full;
+    };
+    const change = () => { onSave(clean(a)); draw(); };
+    const input = (id, v, set, label) => { const i = Object.assign(el('input', 'nb'), { type: 'text', inputMode: 'numeric', id, value: v == null ? '' : v, maxLength: 9, autocomplete: 'off' }); if (label) i.setAttribute('aria-label', label); i.addEventListener('input', () => { const t = i.value.replace(/[^\d]/g, ''); if (t !== i.value) i.value = t; set(t === '' ? undefined : +t); change(); }); return i; };
+    const field = (k, label, ex) => { const id = 'fx-' + k, l = label ? Object.assign(el('label', '', label), { htmlFor: id }) : null; msgs[k] = el('p', 'over'); msgs[k].setAttribute('role', 'alert'); msgs[k].hidden = true; return el('div', 'fld', el('div', '', l, ex ? el('p', 'ex', ex) : null), input(id, a[k], (v) => { a[k] = v; }), msgs[k]); };
+    const sec = (t, ...kids) => el('section', 'q', el('h3', '', t), ...kids);
+    // une seule case dans l'étape : le titre la nomme, sans le répéter
+    const solo = (t, k, ex) => { const s = sec(t, field(k, '', ex)), h = s.firstChild; h.id = `fx-${k}-t`; s.querySelector('input').setAttribute('aria-labelledby', h.id); return s; };
+
+    const list = el('ul', 'src', ...totals.rows.map((r) => {
+      if (!r.missing) return el('li', '', el('span', '', r.label), el('b', '', (r.approx ? 'environ ' : '') + fmt(r.count || 0)));
+      const known = r.count ? `${fmt(r.count)} + ` : '';
+      return el('li', '', el('span', '', r.label, el('small', '', 'Nombre de résultats absent du journal, à écrire ici')), el('span', 'plus', known, input('', obj(a.add)[r.label], (v) => { a.add = { ...obj(a.add), [r.label]: v }; }, `Nombre de résultats manquant, ${r.label}`)));
+    }));
+    const hints = [];
+    if (!totals.rows.length) hints.push('Aucune recherche finale pour l’instant. Marquez-les d’une étoile ★ dans le journal Helike : leurs résultats s’inscriront ici.');
+    else if (tried.length) hints.push(`Pas encore de recherche finale dans : ${tried.join(', ')}. Ces bases n’apparaissent pas dans la figure.`);
+    if (totals.overlap.length) hints.push(`Même équation lancée plusieurs fois dans : ${totals.overlap.join(', ')}. Comptez ces répétitions parmi les doublons.`);
+    if (ai) hints.push('Les outils d’IA ne sont pas comptés.');
+
+    const rows = el('div', 'why'), whys = Array.isArray(a.why) ? a.why : (a.why = []);
+    const drawWhy = () => {
+      if (!whys.length) whys.push({ t: '', n: null });
+      rows.replaceChildren(...whys.map((w, i) => {
+        const t = Object.assign(el('input'), { type: 'text', value: w.t, maxLength: 200, placeholder: i ? 'Autre motif' : 'ex. Autre population' }); t.setAttribute('aria-label', `Motif ${i + 1}`); t.addEventListener('input', () => { w.t = t.value; change(); });
+        const x = btn('del', '✕', () => { whys.splice(i, 1); drawWhy(); change(); rows.querySelector('input').focus(); }); x.setAttribute('aria-label', `Retirer le motif ${i + 1}`); x.hidden = whys.length < 2;
+        return el('div', 'row', t, input('', w.n, (v) => { w.n = v ?? null; }, `Nombre de textes, motif ${i + 1}`), x);
+      }));
+    };
+    drawWhy(); msgs.why = el('p', 'over'); msgs.why.setAttribute('role', 'alert'); msgs.why.hidden = true;
+    const rest = el('p', 'rest'), kept = el('p', 'kept');
+    const form = el('div', 'nums',
+      sec('1. Résultats trouvés dans les bases', el('p', 'ex', 'Repris de vos recherches finales.'), list, ...hints.map((t) => el('p', 'hint', t))),
+      solo('2. Doublons', 'dup', 'Le même texte trouvé dans plusieurs bases. Zotero, EndNote ou Covidence vous aident à les repérer.'),
+      solo('3. Exclusions d’après le titre et le résumé', 'screen', 'Les résultats écartés sans lire le texte complet, y compris à cause de la langue ou de l’année.'),
+      solo('4. Textes inaccessibles', 'lost', 'Ceux que vous n’avez pas pu obtenir, même par votre bibliothèque. Écrivez 0 si vous les avez tous.'),
+      sec('5. Exclusions après lecture complète', el('p', 'ex', 'Vous avez lu ces textes en entier, puis décidé de ne pas les garder. Indiquez combien, pour chaque motif d’exclusion.'),
+        el('div', 'row cap', el('span', '', 'Motif d’exclusion'), el('span', 'r', 'Textes')), rows, btn('link', 'Ajouter un motif', () => { whys.push({ t: '', n: null }); drawWhy(); rows.lastElementChild.querySelector('input').focus(); }), msgs.why),
+      sec('6. Études retenues', kept));
+    const x = btn('x', '×', () => dlg.close()); x.setAttribute('aria-label', 'Fermer');
+    const h = el('h2', '', 'Diagramme PRISMA'); h.id = 'fluxTitle';
+    const foot = el('div', 'foot', rest, ...[['png', 'Image'], ['pdf', 'PDF'], ['docx', 'Word']].map(([f, t]) => { const b = btn(f === 'docx' ? 'primary' : '', t, () => { dlg.close(); onExport(f, picture, calc); }); b.id = 'flux-' + f; return b; }));
+    dlg.append(x, h, el('p', 'lead', 'Remplissez-le au fil de votre tri. Tout est gardé dans ce navigateur, et les soustractions se font seules.'), el('div', 'two', form, fig), foot);
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.append(dlg); draw(); dlg.showModal();
+  }
+  return { clean, compute, svg, png, html, docx, open, PRINT };
+})();
+
 (async () => {
 'use strict';
 const X = JRExport, PN = JRPins, PR = JRPrisma, T = JRI18n.t, $ = (id) => document.getElementById(id);
@@ -2614,7 +2798,7 @@ const HOME = {
 const demo = HelikeDemo();
 const PREF = 'helike-tableau-de-bord';
 // ce que l'utilisateur écrit ici, rangé par nom de projet. Objets sans prototype : un projet peut s'appeler « constructor »
-const KEYS = ['plan', 'skip', 'goal', 'notes', 'wit', 'marks', 'ps', 'guide', 'rapport'];
+const KEYS = ['plan', 'skip', 'goal', 'notes', 'wit', 'marks', 'ps', 'guide', 'rapport', 'flux'];
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : undefined);
 const freshPrefs = (d) => ({ view: 'vue', ...obj(d), ...Object.fromEntries(KEYS.map((k) => [k, Object.assign(Object.create(null), obj(obj(d)[k]))])) });
@@ -2622,7 +2806,7 @@ let prefs = freshPrefs();
 try { prefs = freshPrefs(JSON.parse(localStorage.getItem(PREF) || '{}')); } catch (_) { /* stockage indisponible */ }
 let unsaved = false;
 const UNSAVED = 'Vos derniers changements ne sont pas enregistrés : le stockage de ce navigateur est plein ou bloqué. Copiez ailleurs ce que vous venez d’écrire avant de fermer la page.';
-const LI = HelikeListes;
+const LI = HelikeListes, FX = HelikeFlux;
 let disc = -1, discPick = new Set(); // liste par discipline ouverte, et cases cochées
 const savePrefs = () => {
   try { localStorage.setItem(PREF, JSON.stringify(prefs)); if (unsaved) { unsaved = false; say(''); } } catch (_) { unsaved = true; say(UNSAVED); }
@@ -2843,7 +3027,7 @@ function drop(b, m) {
   m.addEventListener('toggle', (ev) => {
     if (ev.newState !== 'open') { removeEventListener('scroll', close, true); return; }
     const r = b.getBoundingClientRect(), below = r.bottom + 4 + m.offsetHeight < innerHeight || r.top < m.offsetHeight;
-    m.style.left = Math.max(8, r.right - m.offsetWidth) + 'px'; m.style.top = (below ? r.bottom + 4 : r.top - 4 - m.offsetHeight) + 'px'; m.classList.add('on');
+    m.style.left = Math.max(8, r.right - m.offsetWidth) + 'px'; m.style.top = Math.max(8, Math.min(below ? r.bottom + 4 : r.top - 4 - m.offsetHeight, innerHeight - m.offsetHeight - 8)) + 'px'; m.classList.add('on');
     m.querySelector('button').focus({ preventScroll: true }); addEventListener('scroll', close, true);
   });
 }
@@ -3082,7 +3266,19 @@ function exportMenu() {
     JRPrismaForm.open({ T, limits: PR.limitsOf(d.es), hasFinals: PR.finals(d.es).length > 0, answers: PR.clean(at in prefs.rapport ? prefs.rapport[at] : own(answers, at)),
       onSave: (a) => { prefs.rapport[at] = PR.clean(a); savePrefs(); }, onExport: (f, a) => report('full', f, a) });
   }))));
+  m.append(el('section', '', el('h3', '', 'Diagramme PRISMA'), el('p', '', 'La figure du tri, pour une revue systématique'), el('div', 'fmt', btn('', 'Remplir et exporter…', go(flux)))));
   drop($('exportBtn'), m);
+}
+function flux() {
+  const d = read(), at = project, title = `Diagramme PRISMA : ${at || 'journal'}${isDemo() ? ' (projet d’exemple, nombres inventés)' : ''}`;
+  const file = `helike-diagramme-prisma-${isDemo() ? 'exemple-' : ''}${(at || 'journal').replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}-${dayKey(new Date())}`;
+  FX.open({ title, totals: d.totals, tried: d.bases.filter((b) => b.state === 'open' && !isOff(b)).map((b) => b.name), ai: d.es.some((e) => e.ai),
+    answers: FX.clean(mine('flux', {})), onSave: (a) => { prefs.flux[at] = a; savePrefs(); },
+    onExport: async (f, s, c) => {
+      if (f === 'pdf') { printPage(file, FX.html(s, c, title)); return; }
+      try { const img = await FX.png(s); saveFile(`${file}.${f}`, f === 'png' ? img : FX.docx(img, s, c, title), f === 'png' ? 'image/png' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'); }
+      catch (_) { say('Ce navigateur n’a pas pu créer l’image. Essayez le format PDF.'); }
+    } });
 }
 exportMenu();
 
@@ -3412,7 +3608,7 @@ const OK = {
   marks: (v) => Object.fromEntries(Object.entries(obj(v)).map(([k, x]) => [k, Object.fromEntries(Object.entries(obj(x)).filter(([, m]) => typeof m === 'string' && Object.hasOwn(MARK, m)))])),
   ps: (v) => Object.fromEntries(PS.map(([n]) => [n, obj(obj(v)[n])]).map(([n, x]) => [n, { st: ['fait', 'so'].includes(x.st) ? x.st : '', txt: text(x.txt, 3000) }])),
 };
-OK.skip = OK.plan; OK.rapport = (v) => PR.clean(v);
+OK.skip = OK.plan; OK.rapport = (v) => PR.clean(v); OK.flux = (v) => FX.clean(v);
 OK.guide = (v) => {
   const g = obj(v), ids = SY.BASES.map((b) => b.id), c = (Array.isArray(g.concepts) ? g.concepts : []).map(obj).slice(0, 30);
   return { q: text(g.q, 1000), bases: ids.filter((i) => Array.isArray(g.bases) && g.bases.includes(i)), ...(typeof g.go === 'string' && !Number.isNaN(Date.parse(g.go)) ? { go: g.go.slice(0, 40) } : {}),
