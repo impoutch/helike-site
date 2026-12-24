@@ -6,30 +6,38 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-hashes' 'sha256-GhAHARL40FLbemy4zDCn3c8XghOlU4sBS4PKFVZdx1s=' 'sha256-MIfcODHZLy1tus/fHFGwXjlQ4xd1wUXAJW0VH4PNmH4=' 'sha256-tDFlSGTa8Fr7rSmyvPvrx73efep2gaXlyaBU1u1R0H4='; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1f3a5f">
+<meta name="theme-color" content="#6d1727">
 <link rel="stylesheet" href="app.css">
 <title>Helike, tableau de bord</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icon-192.png">
 </head>
 <body>
-<div class="app">
+<div class="app" id="app">
   <aside class="side">
-    <div class="brand"><img src="icon-192.png" alt=""><div><strong>Helike</strong><span>tableau de bord</span></div></div>
-    <nav class="tabs" role="tablist" aria-label="Vues">
-      <button type="button" role="tab" data-view="vue">Vue d’ensemble</button>
-      <button type="button" role="tab" data-view="equations">Historique</button>
-      <button type="button" role="tab" data-view="stats">Statistiques</button>
-    </nav>
-    <div class="source">
+    <div class="side-brand"><img src="icon-192.png" width="36" height="36" alt="">Helike</div>
+    <div class="side-proj">
+      <div class="side-h">Projets</div>
+      <div class="side-new">
+        <button id="newProj" type="button">+ Nouveau projet</button>
+        <form id="newProjForm" hidden><input id="newProjName" type="text" maxlength="200" placeholder="Nom du projet" aria-label="Nom du nouveau projet" aria-describedby="newProjHelp"><button>Créer</button>
+          <p id="newProjHelp">Donnez-lui le même nom que votre projet dans Helike : vos recherches viendront s’y ranger.</p></form>
+      </div>
+      <nav id="projNav"></nav>
+    </div>
+    <div class="side-tools">
       <p id="srcText" role="status"></p>
-      <button type="button" id="openBtn">Ouvrir une sauvegarde Helike</button>
-      <button type="button" id="resetBtn" class="quiet" hidden>Fermer et revenir à l’exemple</button>
-      <button type="button" id="wipeBtn" class="quiet">Tout effacer…</button>
+      <button type="button" id="openBtn" class="tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3zM3 7l2-4h14l2 4M10 12h4"/></svg>Ouvrir une sauvegarde</button>
+      <button type="button" id="resetBtn" class="tool" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Fermer et revenir à l’exemple</button>
+      <a class="tool" href="https://docs.google.com/forms/d/e/1FAIpQLSe7uaMrdlYzTh2SAk1WCn-XUjPD6K7WmzuD_Lf5RYGt21luvQ/viewform" target="_blank" rel="noopener noreferrer" title="Une suggestion, un bug, une plateforme à ajouter ? Écrivez-nous"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Écrivez-nous</a>
+      <div class="side-prefs">
+        <button type="button" id="wipeBtn">Tout effacer…</button>
+        <button type="button" id="themeBtn" class="theme-btn"></button>
+      </div>
       <div id="wipeAsk" role="group" aria-labelledby="wipeTxt" hidden>
         <p id="wipeTxt">Effacer définitivement de ce navigateur la sauvegarde ouverte et tout ce que vous avez écrit ici ? Votre journal Helike n’est pas touché.</p>
         <button type="button" id="wipeYes">Tout effacer</button>
-        <button type="button" id="wipeNo" class="quiet">Annuler</button>
+        <button type="button" id="wipeNo">Annuler</button>
       </div>
       <input type="file" id="file" accept=".json,application/json" hidden>
     </div>
@@ -37,11 +45,17 @@
   <main class="main">
     <header>
       <div class="htxt"><h1 id="title"></h1><p id="sub"></p></div>
-      <div class="hact"><select id="project" aria-label="Projet"></select><button type="button" id="exportBtn">Exporter ▾</button><button type="button" id="newBtn">Nouvelle recherche</button></div>
+      <button type="button" id="exportBtn" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h6"/></svg>Exporter ▾</button>
     </header>
     <p id="msg" role="alert" hidden></p>
+    <nav class="tabs" role="tablist" aria-label="Vues">
+      <button type="button" role="tab" data-view="vue">Vue d’ensemble</button>
+      <button type="button" role="tab" data-view="equations">Historique</button>
+      <button type="button" role="tab" data-view="stats">Statistiques</button>
+    </nav>
     <section id="view"></section>
   </main>
+  <section id="report" class="ps" hidden></section>
 </div>
 <div id="exportMenu" class="menu exports"></div>
 <div id="tip" role="tooltip" hidden></div>

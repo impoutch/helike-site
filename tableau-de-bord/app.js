@@ -26,12 +26,21 @@
       'final.title': 'Recherche finale : comptée dans le total de résultats par base',
       'final.col': 'Recherche finale',
       'csv.final': 'oui',
-      'dash.btn': 'Tableau de bord ▾',
+      'dash.btn': 'Tableau de bord',
       'dash.intro': 'Une page de helike.ca qui montre l’avancement de vos recherches. Elle lit votre journal dans ce navigateur, sans le modifier ni l’envoyer ailleurs.',
       'dash.link': 'Relier et ouvrir',
       'dash.open': 'Ouvrir le tableau de bord',
       'dash.off': 'Ne plus relier',
-      'proxy.btn': 'Hors campus ▾',
+      // journal : colonne des projets, outils et bandeau
+      'projects': 'Projets', 'project.active': 'actif', 'project.add': 'Nouveau projet', 'project.none': 'Sans projet', 'project.activate': 'Rendre actif',
+      'project.activate.title': 'Helike consignera vos prochaines recherches dans ce projet',
+      'project.menu': 'Autres actions sur ce projet',
+      'feedback.short': 'Écrivez-nous',
+      'backup.title': 'Sauvegarde du journal',
+      'backup.text': 'Votre journal n’existe que dans ce navigateur. Le fichier de sauvegarde contient tous vos projets.',
+      'totals.in': (t, n) => `${pl(t, 'résultat', 'résultats')} dans ${n} ${pl(n, 'recherche finale', 'recherches finales')}`,
+      'totals.others': (n) => `${n} autres`, 'totals.others.title': 'Afficher toutes les recherches finales',
+      'proxy.btn': 'Hors campus',
       'proxy.intro': 'Votre bibliothèque passe par un proxy (EZproxy) hors campus ? Autorisez Helike sur son domaine, une seule fois.',
       'proxy.ph': 'ex. ezproxy.ulaval.ca, ou une adresse copiée',
       'proxy.add': 'Autoriser',
@@ -57,13 +66,10 @@
       'step.backup.p': 'Votre journal n’est enregistré que dans ce navigateur. Le bouton Sauvegarde en télécharge une copie sous forme de fichier, que vous pourrez utiliser pour restaurer votre journal en cas de désinstallation de Helike ou de changement de navigateur ou d’appareil.',
       'welcome.ok': 'Compris',
       'welcome.close': 'Fermer',
-      'project.current': (p) => `Projet actif : ${p}`,
       'count.none': 'non détecté',
       'filters.none': 'Aucun',
-      'brand.sub': 'journal de recherche documentaire',
 
-      'backup.btn': 'Sauvegarde ▾',
-      'backup.save': 'Sauvegarder tout le journal',
+      'backup.btn': 'Sauvegarde',
       'backup.restore': 'Restaurer une sauvegarde',
       'backup.restore.title': 'Ajoute les recherches du fichier ; celles déjà dans le journal sont conservées',
       'backup.scope': ' dans le journal, tous projets confondus',
@@ -76,21 +82,19 @@
       'export.docx.title': 'Annexe Word : tableau récapitulatif et détail de chaque recherche',
       'export.pdf.title': 'Ouvre la fenêtre d’impression : choisissez « Enregistrer au format PDF »',
       'export.csv.title': 'Tableau à ouvrir dans Excel ou un tableur',
-      'scope.all': ' · tout le journal',
       'scope.project': (p) => `Projet « ${p} »`,
       'scope.text': (t) => `texte « ${t} »`,
       'n.searches': (n) => `${n} ${pl(n, 'recherche', 'recherches')}`,
 
       'search.ph': 'Chercher dans les équations et notes',
-      'fp.all': 'Tous les projets',
       'fs.all': 'Toutes les recherches',
       'fs.final': 'Recherches finales',
       'fpl.all': 'Toutes les plateformes',
-      'delproj.btn': 'Supprimer le projet actif…',
+      'delproj.btn': 'Supprimer ce projet…',
       'theme.auto': 'Thème : automatique, comme le navigateur (cliquer pour changer)',
       'theme.light': 'Thème : clair (cliquer pour changer)',
       'theme.dark': 'Thème : sombre (cliquer pour changer)',
-      'th.date': 'Heure', 'th.project': 'Projet', 'th.platform': 'Plateforme',
+      'th.date': 'Heure', 'th.platform': 'Plateforme',
       'th.equation': 'Équation', 'th.filters': 'Filtres', 'th.results': 'Résultats', 'th.notes': 'Notes',
 
       'shown': (n, t) => `${n} ${pl(n, 'recherche affichée', 'recherches affichées')} sur ${t}`,
@@ -108,17 +112,16 @@
       'restored': (n) => `${n} ${pl(n, 'recherche restaurée', 'recherches restaurées')}.`,
       'unreadable': (m) => 'Fichier illisible : ' + m,
       'delproj.confirm': (p, n, m) => `Supprimer définitivement le projet « ${p} » : ${n ? pl(n, 'sa recherche', `ses ${n} recherches`) : 'aucune recherche'} et ${m ? pl(m, 'son texte épinglé', `ses ${m} textes épinglés`) : 'aucun texte épinglé'} ? Les autres projets ne sont pas touchés. Cette action est irréversible.`,
-      'delproj.answers': 'Des réponses au rapport complet ont été écrites avec « Tous les projets ». Elles peuvent parler du projet supprimé. Les effacer aussi ? « Annuler » les garde.',
+      'delproj.answers': 'Des réponses au rapport complet ont été écrites avec « Tous les projets », une vue retirée depuis. Elles peuvent parler du projet supprimé. Les effacer aussi ? « Annuler » les garde.',
+      'prisma.old': (p) => `Vous aviez écrit des réponses au rapport complet avec « Tous les projets », une vue retirée depuis. Les reprendre pour le projet « ${p} » ? « Annuler » ouvre un rapport vide et les garde pour un autre projet.`,
       'file.annex': 'helike-rapport-standard',
       'file.over': 'helike-rapport-court',
       'file.csv': 'helike-journal',
       'file.backup': 'helike-sauvegarde',
-      'file.all': 'journal',
 
       'ai.generated': 'Requêtes générées par l’outil :',
       'ai.base': 'Outil IA',
       'ai.counts': (inc, eli, ret) => [inc != null && `${inc} articles lus`, eli != null && `${eli} admissibles`, ret != null && `${ret} repérés`].filter(Boolean).join(' · '),
-      'totals.label': 'Résultats des recherches finales ★ : ',
       'totals.hint': 'Marquez d\'une étoile ☆ vos recherches finales : seules celles-ci comptent dans le total de résultats.',
       'totals.total': 'Total',
       'totals.missing': (list) => `Résultats non détectés pour : ${list} (exclus du total).`,
@@ -176,7 +179,6 @@
       'export.ris.tip': 'Format d’import reconnu par Zotero, EndNote et la plupart des gestionnaires de références bibliographiques.',
       'export.ris.new': (n) => `Nouveaux textes (${n})`,
       'export.ris.all': (n) => `Tous les textes (${n})`,
-      'scope.allProjects': 'Tous les projets',
       'note.add': '+ note',
       'note.edit': 'Modifier la note',
       'pin.note.ph': 'Pourquoi ce texte ? Ajoutez des #étiquettes pour Zotero',
@@ -206,7 +208,7 @@
       'feedback.link': 'Une suggestion, un bug, une plateforme à ajouter ? Écrivez-nous',
       'feedback.url': 'https://docs.google.com/forms/d/e/1FAIpQLSe7uaMrdlYzTh2SAk1WCn-XUjPD6K7WmzuD_Lf5RYGt21luvQ/viewform',
       'popup.resultsN': (n, c) => `${c} ${pl(n, 'résultat', 'résultats')}`,
-      'popup.unsupported': 'Page non prise en charge, ou ouverte avant l’installation : rechargez-la. La liste des plateformes est dans le journal (bulle ⓘ de l’accueil) et sur helike.ca.',
+      'popup.unsupported': 'Page non prise en charge, ou ouverte avant l’installation : rechargez-la. La liste des plateformes est sur helike.ca.',
       'popup.nosearch': (pf) => `${pf} : aucune recherche détectée sur cette page.`,
       'popup.diag': (href, err) => `Adresse lue : ${href}${err ? '\nErreur : ' + err : ''}`,
       'popup.filters': 'Filtres : ',
@@ -229,7 +231,8 @@
       'ps.source': 'D’après Rethlefsen et al. (2021), https://doi.org/10.1186/s13643-020-01542-z',
       'ps.col.item': 'Point', 'ps.col.answer': 'Réponse',
       'ps.names': ['Nom des bases', 'Bases interrogées ensemble', 'Registres d’études', 'Ressources en ligne et dépouillement', 'Recherche par citations', 'Contacts', 'Autres méthodes', 'Équations complètes', 'Limites et restrictions', 'Filtres de recherche publiés', 'Travaux antérieurs', 'Mises à jour', 'Dates des recherches', 'Révision par les pairs', 'Nombre de résultats', 'Dédoublonnage'],
-      'ps.todo': 'À préciser',
+      'ps.todo': 'À préciser', 'ps.auto': 'Automatique', 'ps.said': 'Répondu', 'ps.back': 'Retour au tableau de bord',
+      'ps.done': (n) => `${pl(n, 'point rempli', 'points remplis')} sur 16`,
       'ps.filter.none': 'Aucun filtre publié signalé', 'ps.opt.filter': 'J’ai aussi utilisé un filtre de recherche publié', 'ps.x.filter': 'Ex. : filtre Cochrane pour les essais cliniques, PubMed',
       'ps.nofinal': 'À préciser : aucune recherche n’est marquée comme finale',
       'ps.multi': (pf, list) => `${pf} : ${list}, en une seule recherche`, 'ps.multi.none': 'Aucune recherche finale lancée dans plusieurs bases à la fois',
@@ -240,7 +243,6 @@
       'ps.total': (n) => `${n}, avant l’élimination des doublons`,
       'ps.ai': (l) => `Outils IA : ${l}, non comptés dans les résultats`,
       'ps.obstacles': 'Obstacles rencontrés',
-      'ps.close': 'Fermer',
       'ps.lead': 'Vos réponses sont facultatives et gardées avec le projet. Une réponse vide devient « À préciser » dans le rapport.',
       'ps.lead.nofinal': 'Marquez d’abord vos recherches finales d’une étoile ★ dans le journal : le rapport s’appuie sur elles.',
       'ps.q.where': 'Avez-vous cherché ailleurs que dans les bases de données ?', 'ps.x.where': 'Ex. : site d’un ministère, bibliographie d’un article, courriel à un chercheur.',
@@ -311,12 +313,21 @@
       'final.title': 'Final search: counted in the total results per database',
       'final.col': 'Final search',
       'csv.final': 'yes',
-      'dash.btn': 'Dashboard ▾',
+      'dash.btn': 'Dashboard',
       'dash.intro': 'A page on helike.ca that shows how your searches are progressing. It reads your log in this browser, without changing it or sending it anywhere. In French only for now.',
       'dash.link': 'Link and open',
       'dash.open': 'Open the dashboard',
       'dash.off': 'Unlink',
-      'proxy.btn': 'Off campus ▾',
+      // journal: projects column, tools and band
+      'projects': 'Projects', 'project.active': 'active', 'project.add': 'New project', 'project.none': 'No project', 'project.activate': 'Make active',
+      'project.activate.title': 'Helike will log your next searches in this project',
+      'project.menu': 'More actions for this project',
+      'feedback.short': 'Write to us',
+      'backup.title': 'Log backup',
+      'backup.text': 'Your log exists only in this browser. The backup file contains all your projects.',
+      'totals.in': (t, n) => `${pl(t, 'result', 'results')} in ${n} ${pl(n, 'final search', 'final searches')}`,
+      'totals.others': (n) => `${n} others`, 'totals.others.title': 'Show all final searches',
+      'proxy.btn': 'Off campus',
       'proxy.intro': 'Does your library use a proxy (EZproxy) off campus? Allow Helike on its domain, once.',
       'proxy.ph': 'e.g. ezproxy.library.edu, or a copied address',
       'proxy.add': 'Allow',
@@ -342,13 +353,10 @@
       'step.backup.p': 'Your log is stored only in this browser. The Backup button downloads a copy of it as a file, which you can use to restore your log if you uninstall Helike or switch browsers or devices.',
       'welcome.ok': 'Got it',
       'welcome.close': 'Close',
-      'project.current': (p) => `Active project: ${p}`,
       'count.none': 'not detected',
       'filters.none': 'None',
-      'brand.sub': 'literature search log',
 
-      'backup.btn': 'Backup ▾',
-      'backup.save': 'Back up the whole log',
+      'backup.btn': 'Backup',
       'backup.restore': 'Restore a backup',
       'backup.restore.title': 'Adds the searches in the file; searches already in the log are kept',
       'backup.scope': ' in the log, all projects',
@@ -361,21 +369,19 @@
       'export.docx.title': 'Word appendix: summary table and details of each search',
       'export.pdf.title': 'Opens the print dialog: choose “Save as PDF”',
       'export.csv.title': 'Table to open in Excel or a spreadsheet',
-      'scope.all': ' · whole log',
       'scope.project': (p) => `Project “${p}”`,
       'scope.text': (t) => `text “${t}”`,
       'n.searches': (n) => `${n} ${pl(n, 'search', 'searches')}`,
 
       'search.ph': 'Search equations and notes',
-      'fp.all': 'All projects',
       'fs.all': 'All searches',
       'fs.final': 'Final searches',
       'fpl.all': 'All platforms',
-      'delproj.btn': 'Delete active project…',
+      'delproj.btn': 'Delete this project…',
       'theme.auto': 'Theme: automatic, like the browser (click to change)',
       'theme.light': 'Theme: light (click to change)',
       'theme.dark': 'Theme: dark (click to change)',
-      'th.date': 'Time', 'th.project': 'Project', 'th.platform': 'Platform',
+      'th.date': 'Time', 'th.platform': 'Platform',
       'th.equation': 'Search string', 'th.filters': 'Filters', 'th.results': 'Results', 'th.notes': 'Notes',
 
       'shown': (n, t) => `${n} of ${t} ${pl(t, 'search', 'searches')} shown`,
@@ -393,17 +399,16 @@
       'restored': (n) => `${n} ${pl(n, 'search', 'searches')} restored.`,
       'unreadable': (m) => 'Unreadable file: ' + m,
       'delproj.confirm': (p, n, m) => `Permanently delete the project “${p}”: ${n ? pl(n, 'its search', `its ${n} searches`) : 'no searches'} and ${m ? pl(m, 'its pinned text', `its ${m} pinned texts`) : 'no pinned texts'}? Other projects are not affected. This can't be undone.`,
-      'delproj.answers': 'Some full report answers were written with “All projects”. They may mention the deleted project. Erase them too? “Cancel” keeps them.',
+      'delproj.answers': 'Some full report answers were written with “All projects”, a view that has since been removed. They may mention the deleted project. Erase them too? “Cancel” keeps them.',
+      'prisma.old': (p) => `You wrote full report answers with “All projects”, a view that has since been removed. Use them for the project “${p}”? “Cancel” opens an empty report and keeps them for another project.`,
       'file.annex': 'helike-standard-report',
       'file.over': 'helike-short-report',
       'file.csv': 'helike-log',
       'file.backup': 'helike-backup',
-      'file.all': 'log',
 
       'ai.generated': 'Queries generated by the tool:',
       'ai.base': 'AI tool',
       'ai.counts': (inc, eli, ret) => [inc != null && `${inc} papers read`, eli != null && `${eli} eligible`, ret != null && `${ret} retrieved`].filter(Boolean).join(' · '),
-      'totals.label': 'Results of final searches ★: ',
       'totals.hint': 'Star ☆ your final searches: only those count in the total results.',
       'totals.total': 'Total',
       'totals.missing': (list) => `Results not detected for: ${list} (excluded from the total).`,
@@ -461,7 +466,6 @@
       'export.ris.tip': 'Import format recognised by Zotero, EndNote and most reference managers.',
       'export.ris.new': (n) => `New texts (${n})`,
       'export.ris.all': (n) => `All texts (${n})`,
-      'scope.allProjects': 'All projects',
       'note.add': '+ note',
       'note.edit': 'Edit the note',
       'pin.note.ph': 'Why this text? Add #tags for Zotero',
@@ -491,7 +495,7 @@
       'feedback.link': 'A suggestion, a bug, a platform to add? Write to us',
       'feedback.url': 'https://docs.google.com/forms/d/e/1FAIpQLSds3YNCCOYb06Co3VNR_ipqxJ22HIlTQAzhvXdJSnXeCwVnEw/viewform',
       'popup.resultsN': (n, c) => `${c} ${pl(n, 'result', 'results')}`,
-      'popup.unsupported': 'Unsupported page, or opened before installation: reload it. The list of platforms is in the log (ⓘ bubble on the welcome card) and on helike.ca.',
+      'popup.unsupported': 'Unsupported page, or opened before installation: reload it. The list of platforms is on helike.ca.',
       'popup.nosearch': (pf) => `${pf}: no search detected on this page.`,
       'popup.diag': (href, err) => `URL read: ${href}${err ? '\nError: ' + err : ''}`,
       'popup.filters': 'Filters: ',
@@ -514,7 +518,8 @@
       'ps.source': 'Based on Rethlefsen et al. (2021), https://doi.org/10.1186/s13643-020-01542-z',
       'ps.col.item': 'Item', 'ps.col.answer': 'Answer',
       'ps.names': ['Database name', 'Multi-database searching', 'Study registries', 'Online resources and browsing', 'Citation searching', 'Contacts', 'Other methods', 'Full search strategies', 'Limits and restrictions', 'Search filters', 'Prior work', 'Updates', 'Dates of searches', 'Peer review', 'Total records', 'Deduplication'],
-      'ps.todo': 'To be specified',
+      'ps.todo': 'To be specified', 'ps.auto': 'Automatic', 'ps.said': 'Answered', 'ps.back': 'Back to the log',
+      'ps.done': 'of 16 items completed',
       'ps.filter.none': 'No published search filter reported', 'ps.opt.filter': 'I also used a published search filter', 'ps.x.filter': 'E.g. Cochrane filter for clinical trials, PubMed',
       'ps.nofinal': 'To be specified: no search is marked as final',
       'ps.multi': (pf, list) => `${pf}: ${list}, in a single search`, 'ps.multi.none': 'No final search was run in several databases at once',
@@ -525,7 +530,6 @@
       'ps.total': (n) => `${n}, before removal of duplicates`,
       'ps.ai': (l) => `AI tools: ${l}, not counted in the results`,
       'ps.obstacles': 'Obstacles encountered',
-      'ps.close': 'Close',
       'ps.lead': 'Your answers are optional and kept with the project. An empty answer becomes “To be specified” in the report.',
       'ps.lead.nofinal': 'First mark your final searches with a star ★ in the log: the report is based on them.',
       'ps.q.where': 'Did you search anywhere other than databases?', 'ps.x.where': 'E.g. a government website, the reference list of an article, an email to a researcher.',
@@ -734,6 +738,7 @@
       });
       root.querySelectorAll('[data-i18n-ph]').forEach((n) => { n.placeholder = I.t(n.dataset.i18nPh); });
       root.querySelectorAll('[data-i18n-title]').forEach((n) => { n.title = I.t(n.dataset.i18nTitle); });
+      root.querySelectorAll('[data-i18n-label]').forEach((n) => { n.setAttribute('aria-label', I.t(n.dataset.i18nLabel)); });
       root.querySelectorAll('[data-i18n-href]').forEach((n) => { n.href = I.t(n.dataset.i18nHref); });
       root.querySelectorAll('.lang-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === I.lang)));
     },
@@ -2072,7 +2077,7 @@ ${body}
   root.JRPrisma = { FIELDS, clean, load, save, remove, exportAll, importAll, limitsOf, finals, items };
 })(globalThis);
 
-/* Fenêtre du rapport complet (PRISMA-S) : six questions facultatives, enregistrées au fil de la saisie, puis l'export. */
+/* Helike — petits outils d'affichage du journal : éléments, boutons et icônes, construits sans innerHTML. */
 (function () {
   'use strict';
   const el = (tag, cls, text) => {
@@ -2081,86 +2086,265 @@ ${body}
     if (text != null) n.textContent = text;
     return n;
   };
+  const button = (cls, text, onClick) => {
+    const b = el('button', cls, text);
+    b.type = 'button';
+    if (onClick) b.addEventListener('click', onClick);
+    return b;
+  };
+  /* shapes : [[balise, attributs], …] dans un carré de 24 */
+  function svgIcon(shapes) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    for (const [tag, attrs] of shapes) {
+      const n = document.createElementNS(NS, tag);
+      for (const k in attrs) n.setAttribute(k, String(attrs[k]));
+      svg.append(n);
+    }
+    return svg;
+  }
+  globalThis.JRDom = { el, button, svgIcon };
+})();
 
-  /* T : textes ; limits : filtres à justifier ; hasFinals : au moins une recherche finale ;
-     answers : réponses déjà gardées ; onSave(answers) ; onExport(format, answers) */
-  function open({ T, limits, hasFinals, answers, onSave, onExport }) {
-    const old = document.getElementById('prismaForm');
-    if (old) old.remove();
-    const dlg = el('dialog', 'psf');
-    dlg.id = 'prismaForm';
+/* Helike — colonne de gauche du journal : les projets.
+   Cliquer sur un projet l'affiche seulement ; le projet actif, où Helike consigne, porte la mention « actif ». */
+(function () {
+  'use strict';
+  const { el, button } = globalThis.JRDom;
+  const T = globalThis.JRI18n.t;
+  const $ = (id) => document.getElementById(id);
+  let last = null; // projet affiché au dernier passage : on ne fait défiler la liste que s'il change
+
+  /* names : projets ; orphans : il y a des éléments sans projet ; shown : projet affiché ('' = sans projet) ; active : projet actif ;
+     count(nom) : nombre de recherches ; onShow(nom) */
+  function renderProjects({ names, orphans, shown, active, count, onShow }) {
+    const nav = $('projNav');
+    const focused = nav.contains(document.activeElement) ? document.activeElement.dataset.project : null;
+    const item = (name, label) => {
+      const b = button('nav' + (name === shown ? ' on' : ''), null, () => onShow(name));
+      b.dataset.project = name;
+      b.title = label;
+      if (name === shown) b.setAttribute('aria-current', 'true');
+      b.append(el('span', 'nav-name', label));
+      if (name && name === active) b.append(el('span', 'nav-active', T('project.active')));
+      b.append(el('span', 'n', String(count(name))));
+      return b;
+    };
+    nav.setAttribute('aria-label', T('projects'));
+    nav.replaceChildren(...names.map((n) => item(n, n)), ...(orphans ? [item('', T('project.none'))] : []));
+    // la liste est refaite à chaque affichage : le clavier garde sa place
+    if (focused != null) { const b = [...nav.children].find((x) => x.dataset.project === focused); if (b) b.focus({ preventScroll: true }); }
+    const on = nav.querySelector('.on');
+    if (on && last !== shown) on.scrollIntoView({ block: 'nearest' });
+    last = shown;
+  }
+
+  // « Nouveau projet » ouvre un champ à la place du bouton ; onCreate(nom)
+  function bindNewProject(onCreate) {
+    const open = (on) => { $('newProj').hidden = on; $('newProjForm').hidden = !on; (on ? $('newProjName') : $('newProj')).focus(); };
+    $('newProj').addEventListener('click', () => open(true));
+    $('newProjForm').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const v = $('newProjName').value.trim();
+      if (!v) { $('newProjName').focus(); return; }
+      await onCreate(v);
+      $('newProjName').value = '';
+      open(false);
+    });
+    $('newProjName').addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); $('newProjName').value = ''; open(false); } });
+  }
+
+  globalThis.JRSidebar = { renderProjects, bindNewProject };
+})();
+
+/* Helike — bandeau du journal : total des recherches finales du projet, puis une barre par recherche,
+   proportionnelle à ses résultats (avec une largeur minimale, pour que son nom reste lisible). */
+(function () {
+  'use strict';
+  const { el, button } = globalThis.JRDom;
+  const X = globalThis.JRExport;
+  const I = globalThis.JRI18n;
+  const T = I.t;
+  const MAX = 5; // au-delà, les plus petites sont réunies
+
+  /* list : recherches du projet affiché ; showOverlap : signaler les équations en double (sinon l'alerte est déjà à l'écran) ;
+     onPick(recherche) ; onOthers() */
+  function render(box, list, { showOverlap, onPick, onOthers }) {
+    const t = X.totals(list);
+    const size = (e) => (e.count == null ? -1 : e.count);
+    const finals = t.rows.flatMap((r) => r.entries).sort((a, b) => size(b) - size(a));
+    box.hidden = !list.length;
+    // aucune recherche finale : on explique l'étoile au lieu de cacher le bandeau
+    if (!finals.length) { box.replaceChildren(el('div', 'hint', T('totals.hint'))); return; }
+
+    const head = el('div', 'band-total');
+    head.append(el('div', 'band-n', (t.approx ? '≈\u00a0' : '') + X.fmtNum(t.total)), el('div', 'band-l', T('totals.in', t.total, finals.length)));
+    const bars = el('div', 'bars');
+    const num = (e) => (e.count == null ? '—' : X.fmtCount(e));
+    const bar = (count, value, label, title, onClick) => {
+      const b = button('bar' + (count == null ? ' none' : ''), null, onClick);
+      b.title = title;
+      b.style.flexGrow = String(count || 0);
+      b.append(el('span', 'bar-c'), el('span', 'bar-n', value), el('span', 'bar-l', label));
+      bars.append(b);
+    };
+    const cut = finals.length > MAX ? MAX - 1 : finals.length;
+    const colon = I.lang === 'en' ? ': ' : '\u00a0: ';
+    finals.slice(0, cut).forEach((e) => bar(e.count, num(e), e.platform,
+      X.platformBase(e) + colon + (e.count == null ? T('count.none') : num(e)) + '\n' + e.equation, () => onPick(e)));
+    const rest = finals.slice(cut);
+    if (rest.length) {
+      const known = rest.filter((e) => e.count != null);
+      const sum = known.length ? known.reduce((a, e) => a + e.count, 0) : null;
+      bar(sum, sum == null ? '—' : X.fmtNum(sum), T('totals.others', rest.length), T('totals.others.title'), onOthers);
+    }
+    const notes = [];
+    if (t.missing.length) notes.push(T('totals.missing', t.missing.join(', ')));
+    if (t.overlap.length && showOverlap) notes.push(T('totals.overlap', t.overlap.join(', ')));
+    box.replaceChildren(head, bars, ...notes.map((n) => el('p', 'warn', '⚠ ' + n)));
+  }
+
+  globalThis.JRBand = { render };
+})();
+
+/* Helike — rapport complet (PRISMA-S), en pleine page à la place du journal : questions facultatives au centre,
+   enregistrées au fil de la saisie ; état des 16 points et exports à droite. */
+(function () {
+  'use strict';
+  const { el, button } = globalThis.JRDom;
+  const S = globalThis.JRPrisma;
+  const I = globalThis.JRI18n;
+  const T = I.t;
+  // points remplis par une réponse ; les autres viennent des recherches finales
+  const ASKED = { 4: 'sites', 5: 'refs', 6: 'contacts', 7: 'other', 9: 'limits', 10: 'filter', 11: 'prior', 14: 'peer', 16: 'dedup' };
+
+  /* box : élément à remplir ; answers : réponses déjà gardées ;
+     data() : { list, all, scope } = recherches du rapport, tout le journal, portée affichée ;
+     onSave(answers) ; onExport(format, answers) ; onClose().
+     Rend { update(), close() } : update() quand le journal change, sans toucher aux champs en cours de saisie. */
+  function open(box, { answers, data, onSave, onExport, onClose }) {
     const state = Object.assign({}, answers);
-    let timer = null;
-    const flush = () => { if (timer) { clearTimeout(timer); timer = null; onSave(state); } };
-    const set = (k, v) => { state[k] = v; clearTimeout(timer); timer = setTimeout(() => { timer = null; onSave(state); }, 400); };
+    let timer = null, lang, points, had;
+    const flush = () => { if (timer) { clearTimeout(timer); timer = null; onSave(state); points(); } };
+    const set = (k, v) => { state[k] = v; clearTimeout(timer); timer = setTimeout(flush, 400); };
+    const onKey = (ev) => {
+      if (ev.key === 'Escape' && !ev.isComposing && !ev.target.closest('.side') && !document.querySelector('.menu:not([hidden])')) close();
+    };
+    function close() {
+      flush();
+      document.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('visibilitychange', flush);
+      box.hidden = true;
+      box.replaceChildren();
+      onClose();
+    }
 
     const area = (k, label) => {
       const ta = el('textarea');
       ta.id = 'ps-' + k;
-      ta.rows = 1;
+      ta.rows = 2;
       ta.maxLength = 3000;
       ta.value = state[k] || '';
       ta.setAttribute('aria-label', label);
       ta.addEventListener('input', () => set(k, ta.value));
       return ta;
     };
-    const question = (n, title, ex, ...body) => {
-      const q = el('section', 'q');
-      q.append(el('h3', null, `${n}. ${title}`), el('p', 'ex', ex), ...body);
-      return q;
-    };
     // case à cocher : le champ n'apparaît que si elle est cochée ; décochée, la réponse est retirée
     const option = (k) => {
-      const lab = el('label'), box = el('input'), ta = area(k, T('ps.opt.' + k));
-      box.type = 'checkbox';
-      box.checked = !!state[k] || (k === 'filter' && state.filterUsed === true);
+      const lab = el('label'), check = el('input'), ta = area(k, T('ps.opt.' + k));
+      check.type = 'checkbox';
+      check.checked = !!state[k] || (k === 'filter' && state.filterUsed === true);
       if (k === 'filter') ta.placeholder = T('ps.x.filter');
-      ta.hidden = !box.checked;
-      box.addEventListener('change', () => {
-        ta.hidden = !box.checked;
-        if (k === 'filter') state.filterUsed = box.checked;
-        set(k, box.checked ? ta.value : '');
-        if (box.checked) ta.focus();
+      ta.hidden = !check.checked;
+      check.addEventListener('change', () => {
+        ta.hidden = !check.checked;
+        if (k === 'filter') state.filterUsed = check.checked;
+        set(k, check.checked ? ta.value : '');
+        flush();
+        if (check.checked) ta.focus();
       });
-      lab.append(box, document.createTextNode(' ' + T('ps.opt.' + k)));
+      lab.append(check, T('ps.opt.' + k));
       const wrap = el('div', 'opt');
       wrap.append(lab, ta);
       return wrap;
     };
 
-    const x = el('button', 'x', '×');
-    x.type = 'button';
-    x.setAttribute('aria-label', T('ps.close'));
-    x.addEventListener('click', () => { flush(); dlg.close(); });
-    const h = el('h2', null, T('export.sec.full'));
-    h.id = 'psTitle';
-    dlg.setAttribute('aria-labelledby', 'psTitle');
-    dlg.append(x, h, el('p', 'lead', T('ps.lead')));
-    if (!hasFinals) dlg.append(el('p', 'nofinal', T('ps.lead.nofinal')));
+    function build() {
+      lang = I.lang;
+      had = S.limitsOf(data().list).length > 0;
+      const form = el('section', 'ps-form');
+      const h = el('h2', null, T('export.sec.full'));
+      h.id = 'psTitle';
+      const nofinal = el('p', 'nofinal', T('ps.lead.nofinal'));
+      const yours = el('p', 'yours');
+      let n = 0;
+      const question = (title, ex, ...body) => {
+        const q = el('section', 'q');
+        q.append(el('h3', null, `${++n}. ${title}`), el('p', 'ex', ex), ...body);
+        return q;
+      };
+      form.append(button('ps-back', '‹ ' + T('ps.back'), close), h, el('p', 'lead', T('ps.lead')), nofinal,
+        question(T('ps.q.where'), T('ps.x.where'), ...['sites', 'refs', 'contacts', 'other'].map(option)));
+      for (const k of ['limits', 'obstacles', 'prior', 'peer', 'dedup']) {
+        if (k === 'limits' && !had) continue;
+        form.append(question(T('ps.q.' + k), T('ps.x.' + k), ...(k === 'limits' ? [yours] : []), area(k, T('ps.q.' + k)), ...(k === 'prior' ? [option('filter')] : [])));
+      }
 
-    let n = 0;
-    dlg.append(question(++n, T('ps.q.where'), T('ps.x.where'), ...['sites', 'refs', 'contacts', 'other'].map(option)));
-    for (const k of ['limits', 'obstacles', 'prior', 'peer', 'dedup']) {
-      if (k === 'limits' && !limits.length) continue;
-      const extra = k === 'limits' ? [el('p', 'yours', T('ps.yours', limits.join(' ; ')))] : [];
-      dlg.append(question(++n, T('ps.q.' + k), T('ps.x.' + k), ...extra, area(k, T('ps.q.' + k)), ...(k === 'prior' ? [option('filter')] : [])));
+      const num = el('span', 'band-n'), label = el('span');
+      const count = el('div', 'ps-count'), bars = el('div', 'ps-bars'), card = el('div', 'ps-card'), ol = el('ol');
+      count.append(num, label);
+      bars.setAttribute('aria-hidden', 'true');
+      card.append(count, bars);
+      const acts = el('div', 'ps-acts');
+      for (const [f, name] of [['docx', 'Word'], ['pdf', 'PDF'], ['csv', 'CSV']]) {
+        const b = button(f === 'docx' ? 'primary' : null, name, () => { flush(); onExport(f, state); });
+        b.id = 'full-' + f;
+        acts.append(b);
+      }
+      const scope = el('p', 'ps-scope');
+      const side = el('aside', 'ps-side');
+      side.setAttribute('aria-label', T('ps.h'));
+      side.append(card, ol, acts, scope);
+
+      points = () => {
+        const d = data(), a = S.clean(state), limits = S.limitsOf(d.list);
+        nofinal.hidden = S.finals(d.list).length > 0;
+        yours.textContent = T('ps.yours', limits.join(lang === 'en' ? '; ' : ' ; '));
+        scope.textContent = d.scope;
+        ['docx', 'pdf', 'csv'].forEach((f) => { acts.querySelector('#full-' + f).disabled = !d.list.length; });
+        const items = S.items(d.list, d.all, state).map((it) => {
+          // point 9 : le rapport écrit « À préciser » à la place de la justification absente
+          const todo = !!it.todo || (it.n === 9 && limits.length > 0 && !a.limits);
+          const said = !!a[ASKED[it.n]] && (it.n !== 9 || limits.length > 0);
+          return { n: it.n, name: T('ps.names')[it.n - 1], cls: todo ? 'todo' : said ? 'said' : 'auto' };
+        });
+        const done = items.filter((it) => it.cls !== 'todo').length;
+        num.textContent = String(done);
+        label.textContent = T('ps.done', done);
+        bars.replaceChildren(...items.map((it) => el('span', it.cls === 'todo' ? null : 'on')));
+        ol.replaceChildren(...items.map((it) => {
+          const li = el('li', it.cls);
+          li.append(el('span', 'ps-n', String(it.n)), el('span', 'ps-name', it.name), el('span', 'ps-st', T('ps.' + it.cls)));
+          return li;
+        }));
+      };
+      points();
+      box.replaceChildren(form, side);
     }
 
-    const foot = el('div', 'foot');
-    for (const [f, label] of [['csv', 'CSV'], ['pdf', 'PDF'], ['docx', 'Word']]) {
-      const b = el('button', f === 'docx' ? 'primary' : null, label);
-      b.type = 'button';
-      b.id = 'full-' + f;
-      // fermée avant l'export : la fenêtre d'impression du PDF ne s'ouvre pas sous une boîte modale
-      b.addEventListener('click', () => { flush(); dlg.close(); onExport(f, state); });
-      foot.append(b);
-    }
-    dlg.append(foot);
-    dlg.addEventListener('cancel', flush); // Échap
-    dlg.addEventListener('close', () => dlg.remove());
-    document.body.append(dlg);
-    dlg.showModal();
-    return dlg;
+    build();
+    box.setAttribute('aria-labelledby', 'psTitle');
+    box.hidden = false;
+    // en phase de capture : un menu ouvert se ferme d'abord, le rapport ensuite
+    document.addEventListener('keydown', onKey, true);
+    document.addEventListener('visibilitychange', flush); // onglet fermé pendant la saisie
+    return {
+      close,
+      // langue changée, ou question sur les filtres à ajouter ou à retirer : la page est refaite, les réponses sont dans state
+      update: () => (lang === I.lang && had === S.limitsOf(data().list).length > 0 ? points() : build()),
+    };
   }
 
   globalThis.JRPrismaForm = { open };
@@ -2673,8 +2857,8 @@ globalThis.HelikeFlux = (() => {
     const H = Math.ceil(y - GAP + 1);
     for (const g of stages) {
       const mid = (g.y1 + g.y2) / 2;
-      add('rect', { x: 1, y: g.y1, width: 26, height: g.y2 - g.y1, rx: 4, fill: '#dfe6f0' });
-      add('text', { x: 14, y: mid, transform: `rotate(-90 14 ${mid})`, dy: 4.5, 'text-anchor': 'middle', 'font-family': FONT, 'font-size': FS, 'font-weight': 'bold', fill: '#1f3a5f' }, g.t);
+      add('rect', { x: 1, y: g.y1, width: 26, height: g.y2 - g.y1, rx: 4, fill: '#f3e6e4' });
+      add('text', { x: 14, y: mid, transform: `rotate(-90 14 ${mid})`, dy: 4.5, 'text-anchor': 'middle', 'font-family': FONT, 'font-size': FS, 'font-weight': 'bold', fill: '#6d1727' }, g.t);
     }
     bg.setAttribute('height', H); for (const [k, v] of Object.entries({ viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': alt(c, title) })) s.setAttribute(k, v);
     return s;
@@ -2710,10 +2894,11 @@ globalThis.HelikeFlux = (() => {
   const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids.filter((k) => k != null)); return n; };
   const btn = (cls, t, fn) => { const b = el('button', cls, t); b.type = 'button'; b.addEventListener('click', fn); return b; };
   /* totals ; tried : bases consultées sans recherche finale ; ai : vrai si des outils IA ont servi ; answers ; onSave(a) ; onExport(format, svg, calcul) */
-  function open({ totals, tried, ai, answers, title, onSave, onExport }) {
-    document.getElementById('fluxForm')?.remove();
-    const a = structuredClone(answers), dlg = el('dialog', 'psf flux'), fig = el('div', 'fig'), msgs = {}; let calc, picture;
-    dlg.id = 'fluxForm'; dlg.setAttribute('aria-labelledby', 'fluxTitle');
+  /* box : élément à remplir, à la place du tableau de bord, comme le rapport complet ; rend { close() } */
+  function open(box, { back, onClose, totals, tried, ai, answers, title, onSave, onExport }) {
+    const a = structuredClone(answers), fig = el('div', 'fig'), msgs = {}; let calc, picture;
+    const onKey = (ev) => { if (ev.key === 'Escape' && !ev.isComposing && !ev.target.closest('.side')) close(); };
+    function close() { document.removeEventListener('keydown', onKey); box.hidden = true; box.classList.remove('flux'); box.replaceChildren(); onClose(); }
     const left = { dup: ['found', 'résultats trouvés'], screen: ['screened', 'résultats triés'], lost: ['sought', 'textes recherchés'], why: ['assessed', 'textes lus'] };
     const draw = () => {
       const c = compute(totals, clean(a)); calc = c; picture = svg(c, title); fig.replaceChildren(picture);
@@ -2759,12 +2944,13 @@ globalThis.HelikeFlux = (() => {
       sec('5. Exclusions après lecture complète', el('p', 'ex', 'Vous avez lu ces textes en entier, puis décidé de ne pas les garder. Indiquez combien, pour chaque motif d’exclusion.'),
         el('div', 'row cap', el('span', '', 'Motif d’exclusion'), el('span', 'r', 'Textes')), rows, btn('link', 'Ajouter un motif', () => { whys.push({ t: '', n: null }); drawWhy(); rows.lastElementChild.querySelector('input').focus(); }), msgs.why),
       sec('6. Études retenues', kept));
-    const x = btn('x', '×', () => dlg.close()); x.setAttribute('aria-label', 'Fermer');
     const h = el('h2', '', 'Diagramme PRISMA'); h.id = 'fluxTitle';
-    const foot = el('div', 'foot', rest, ...[['png', 'Image'], ['pdf', 'PDF'], ['docx', 'Word']].map(([f, t]) => { const b = btn(f === 'docx' ? 'primary' : '', t, () => { dlg.close(); onExport(f, picture, calc); }); b.id = 'flux-' + f; return b; }));
-    dlg.append(x, h, el('p', 'lead', 'Remplissez-le au fil de votre tri. Tout est gardé dans ce navigateur, et les soustractions se font seules.'), el('div', 'two', form, fig), foot);
-    dlg.addEventListener('close', () => dlg.remove());
-    document.body.append(dlg); draw(); dlg.showModal();
+    const acts = el('div', 'ps-acts', ...[['docx', 'Word'], ['pdf', 'PDF'], ['png', 'Image']].map(([f, t]) => { const b = btn(f === 'docx' ? 'primary' : '', t, () => onExport(f, picture, calc)); b.id = 'flux-' + f; return b; }));
+    const nums = el('div', 'ps-form', btn('ps-back', '‹ ' + back, close), h, el('p', 'lead', 'Remplissez-le au fil de votre tri. Tout est gardé dans ce navigateur, et les soustractions se font seules.'), form);
+    box.classList.add('flux'); box.setAttribute('aria-labelledby', 'fluxTitle');
+    box.replaceChildren(nums, el('aside', 'ps-side', fig, acts, rest)); draw(); box.hidden = false;
+    document.addEventListener('keydown', onKey);
+    return { close };
   }
   return { clean, compute, svg, png, html, docx, open, PRINT };
 })();
@@ -2804,6 +2990,20 @@ const own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : undefined);
 const freshPrefs = (d) => ({ view: 'vue', ...obj(d), ...Object.fromEntries(KEYS.map((k) => [k, Object.assign(Object.create(null), obj(obj(d)[k]))])) });
 let prefs = freshPrefs();
 try { prefs = freshPrefs(JSON.parse(localStorage.getItem(PREF) || '{}')); } catch (_) { /* stockage indisponible */ }
+// Thème : comme dans l'extension, automatique tant qu'on n'a rien choisi
+const { svgIcon } = JRDom;
+const THEME = {
+  auto: [['circle', { cx: 12, cy: 12, r: 8 }], ['path', { d: 'M12 4a8 8 0 0 1 0 16z', fill: 'currentColor' }]],
+  light: [['circle', { cx: 12, cy: 12, r: 4 }], ['path', { d: 'M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' }]],
+  dark: [['path', { d: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z' }]],
+};
+function theme() {
+  const t = own(THEME, prefs.theme) ? prefs.theme : 'auto', b = $('themeBtn');
+  if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  b.replaceChildren(svgIcon(THEME[t])); b.title = T('theme.' + t); b.setAttribute('aria-label', b.title);
+  return t;
+}
+theme();
 let unsaved = false;
 const UNSAVED = 'Vos derniers changements ne sont pas enregistrés : le stockage de ce navigateur est plein ou bloqué. Copiez ailleurs ce que vous venez d’écrire avant de fermer la page.';
 const LI = HelikeListes, FX = HelikeFlux;
@@ -2828,7 +3028,8 @@ const store = (mode, fn) => new Promise((ok) => {
   } catch (_) { ok(null); }
 });
 
-let entries = [], pins = [], answers = {}, source = { kind: 'demo' }, project = '', eqBase = '', allTodo = false, creating = false;
+let opened = null; // rapport ou diagramme ouvert en pleine page
+let entries = [], pins = [], answers = {}, source = { kind: 'demo' }, project = '', eqBase = '', allTodo = false;
 
 // Mêmes contrôles que la restauration d'une sauvegarde dans l'extension, et une longueur d'équation que la page peut afficher sans figer
 const EQ_MAX = 20000;
@@ -2846,15 +3047,18 @@ function clean(data) {
 function use(data, src, want) {
   const c = clean(data);
   if (!c.entries.length && !c.pins.length && src.kind === 'file') throw new Error('vide');
+  if (src.kind !== 'live') closePage();
   entries = c.entries; pins = c.pins; answers = c.prisma; source = src;
   const names = projects();
   const last = entries.length ? entries[entries.length - 1].project : '';
   project = [want, project, prefs.project, last, names[0]].find((p) => p && names.includes(p)) || want || '';
-  render();
+  render(); if (opened && opened.update) opened.update();
 }
 // projets du journal, et ceux préparés ici avant la première recherche
 const projects = () => [...new Set([...[...entries, ...pins].map((x) => x.project), ...Object.keys(prefs.guide)].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
 const useDemo = () => use(demo.data, { kind: 'demo' }, prefs.project in prefs.guide ? prefs.project : demo.project);
+// recherches et textes sans projet (journal ancien) : réunis à part, comme dans l'extension
+const orphans = () => [...entries, ...pins].some((x) => !x.project);
 const isDemo = () => source.kind === 'demo' && project === demo.project;
 const planOf = () => prefs.plan[project] || (isDemo() ? demo.plan : []);
 const setPlan = (list) => { prefs.plan[project] = [...new Set(list)]; savePrefs(); render(); };
@@ -3024,6 +3228,7 @@ function question(d) {
 function drop(b, m) {
   m.popover = 'auto'; b.popoverTargetElement = m;
   const close = (ev) => { if (!m.contains(ev.target)) m.hidePopover(); };
+  m.hidden = true; m.addEventListener('beforetoggle', (ev) => { m.hidden = ev.newState !== 'open'; });
   m.addEventListener('toggle', (ev) => {
     if (ev.newState !== 'open') { removeEventListener('scroll', close, true); return; }
     const r = b.getBoundingClientRect(), below = r.bottom + 4 + m.offsetHeight < innerHeight || r.top < m.offsetHeight;
@@ -3059,8 +3264,9 @@ function vue(d) {
   const figs = el('div', 'figs',
     meter('Bases consultées', d.seen, n, ''),
     meter('Recherches finales choisies', d.final, n, old ? `${num(old)} à relancer` : '', true),
-    texts,
-    el('div', '', el('span', '', 'Résultats'), el('b', '', num(d.totals.total)), el('em', '', 'recherches finales, avant doublons')));
+    texts);
+  const band = el('div', 'band'); // le même que dans le journal, une barre par recherche finale
+  JRBand.render(band, d.es, { showOverlap: false, onPick: (e) => { eqBase = rowOf(e); show('equations'); }, onOthers: () => $('parcours').scrollIntoView() });
 
   const items = todo(d), cut = allTodo ? items : items.slice(0, 5);
   const left = el('div', '', el('h2', '', 'À faire ensuite'),
@@ -3103,7 +3309,7 @@ function vue(d) {
   }))) : null;
   if (aside) { aside.open = asideOpen; aside.addEventListener('toggle', () => { asideOpen = aside.open; }); }
   const fin = el('p', 'muted finnote', el('b', '', 'Recherche finale : '), 'celle que vous retenez dans une base, une fois l’équation au point. Vous la marquez d’une étoile ★ dans le journal Helike.');
-  return [question(d), figs, fin, el('div', 'next', left, wait), day ? right : null, ...(d.bases.length ? [el('h2', '', 'Le parcours, base par base'), kept.length ? sc : null, aside] : []), depart(d)].filter(Boolean);
+  return [question(d), d.totals.rows.length ? band : null, figs, fin, el('div', 'next', left, wait), day ? right : null, ...(d.bases.length ? [Object.assign(el('h2', '', 'Le parcours, base par base'), { id: 'parcours' }), kept.length ? sc : null, aside] : []), depart(d)].filter(Boolean);
 }
 
 /* Différence entre deux équations, mot à mot (plus longue suite commune) */
@@ -3148,7 +3354,7 @@ function result(e, p, fin, max) {
   if (e.ai) { right.append(el('b', '', e.ai.included == null ? '–' : num(e.ai.included)), el('span', '', 'articles retenus par l’outil')); return right; }
   const ch = p && p.count && e.count != null ? Math.round((e.count - p.count) / p.count * 100) : null;
   right.append(el('b', '', e.count == null ? '–' : num(e.count)), el('span', '', 'résultats' + (ch ? ` (${ch > 0 ? '+' : '−'}${num(Math.abs(ch))} %)` : '')));
-  if (max && e.count != null) { const bar = el('div', 'bar' + (fin ? ' fin' : '')); bar.style.width = Math.max(.5, e.count / max * 100) + '%'; right.append(bar); }
+  if (max && e.count != null) { const bar = el('div', 'rate' + (fin ? ' fin' : '')); bar.style.width = Math.max(.5, e.count / max * 100) + '%'; right.append(bar); }
   if (fin) right.append(el('div', 'fin-l', '★ Recherche finale'));
   return right;
 }
@@ -3247,7 +3453,7 @@ function printPage(name, html) {
   f.srcdoc = html; document.body.append(f);
 }
 function report(kind, format, a) {
-  const d = read(), A = JRAnnex, name = project + (isDemo() ? ' (projet d’exemple, nombres inventés)' : '');
+  const d = read(), A = JRAnnex, name = (project || T('project.none')) + (isDemo() ? ' (projet d’exemple, nombres inventés)' : '');
   const file = `${T({ over: 'file.over', log: 'file.annex', full: 'file.full' }[kind])}-${(project || 'journal').replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}-${dayKey(new Date())}`;
   const make = {
     over: { docx: () => A.overviewDocx(d.es, name, d.ps), pdf: () => A.overviewHTML(d.es, name, d.ps), csv: () => A.overviewCSV(d.es, name, d.ps) },
@@ -3257,28 +3463,36 @@ function report(kind, format, a) {
   if (format === 'pdf') printPage(file, make);
   else saveFile(`${file}.${format}`, make, format === 'csv' ? 'text/csv;charset=utf-8' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
 }
+// Rapport complet et diagramme : en pleine page, à la place du tableau de bord
+function page(open) {
+  closePage(); const top = scrollY;
+  opened = open($('report'), () => { opened = null; $('app').classList.remove('reporting'); scrollTo(0, top); $('exportBtn').focus({ preventScroll: true }); });
+  $('app').classList.add('reporting'); $('report').scrollIntoView(); document.querySelector('.ps-back').focus({ preventScroll: true });
+}
+const closePage = () => { if (opened) opened.close(); };
 function exportMenu() {
   const m = $('exportMenu'), go = (fn) => () => { m.hidePopover(); fn(); };
   const sec = (key, ...bs) => el('section', '', el('h3', '', T('export.sec.' + key)), el('p', '', T(`export.sec.${key}.d`)), el('div', 'fmt', ...bs));
   const three = (kind) => [['docx', 'Word'], ['pdf', 'PDF'], ['csv', 'CSV']].map(([f, label]) => { const b = btn(kind === 'log' && f === 'docx' ? 'dflt' : '', label, go(() => report(kind, f))); b.setAttribute('aria-label', `${T('export.sec.' + kind)}, ${label}`); return b; });
   m.append(sec('over', ...three('over')), sec('log', ...three('log')), sec('full', btn('', T('export.full.btn'), go(() => {
     const d = read(), at = project;
-    JRPrismaForm.open({ T, limits: PR.limitsOf(d.es), hasFinals: PR.finals(d.es).length > 0, answers: PR.clean(at in prefs.rapport ? prefs.rapport[at] : own(answers, at)),
-      onSave: (a) => { prefs.rapport[at] = PR.clean(a); savePrefs(); }, onExport: (f, a) => report('full', f, a) });
+    page((box, onClose) => JRPrismaForm.open(box, { answers: PR.clean(at in prefs.rapport ? prefs.rapport[at] : at ? own(answers, at) : null),
+      data: () => { const list = entries.filter((e) => e.project === at); return { list, all: entries, scope: `${at || T('project.none')} : ${s(list.length, 'recherche')}` }; },
+      onSave: (a) => { prefs.rapport[at] = PR.clean(a); savePrefs(); }, onExport: (f, a) => report('full', f, a), onClose }));
   }))));
   m.append(el('section', '', el('h3', '', 'Diagramme PRISMA'), el('p', '', 'La figure du tri, pour une revue systématique'), el('div', 'fmt', btn('', 'Remplir et exporter…', go(flux)))));
   drop($('exportBtn'), m);
 }
 function flux() {
-  const d = read(), at = project, title = `Diagramme PRISMA : ${at || 'journal'}${isDemo() ? ' (projet d’exemple, nombres inventés)' : ''}`;
+  const d = read(), at = project, title = `Diagramme PRISMA : ${at || T('project.none')}${isDemo() ? ' (projet d’exemple, nombres inventés)' : ''}`;
   const file = `helike-diagramme-prisma-${isDemo() ? 'exemple-' : ''}${(at || 'journal').replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}-${dayKey(new Date())}`;
-  FX.open({ title, totals: d.totals, tried: d.bases.filter((b) => b.state === 'open' && !isOff(b)).map((b) => b.name), ai: d.es.some((e) => e.ai),
+  page((box, onClose) => FX.open(box, { title, back: T('ps.back'), onClose, totals: d.totals, tried: d.bases.filter((b) => b.state === 'open' && !isOff(b)).map((b) => b.name), ai: d.es.some((e) => e.ai),
     answers: FX.clean(mine('flux', {})), onSave: (a) => { prefs.flux[at] = a; savePrefs(); },
     onExport: async (f, s, c) => {
       if (f === 'pdf') { printPage(file, FX.html(s, c, title)); return; }
       try { const img = await FX.png(s); saveFile(`${file}.${f}`, f === 'png' ? img : FX.docx(img, s, c, title), f === 'png' ? 'image/png' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'); }
-      catch (_) { say('Ce navigateur n’a pas pu créer l’image. Essayez le format PDF.'); }
-    } });
+      catch (_) { closePage(); say('Ce navigateur n’a pas pu créer l’image. Essayez le format PDF.'); }
+    } }));
 }
 exportMenu();
 
@@ -3325,7 +3539,7 @@ function stats(d) {
   const er = [...eqs.values()].map((g) => ({ ...g, n: d.ps.filter((p) => p.sources.some((x) => g.ids.has(x.entryId))).length })).sort((a, b) => b.n - a.n);
   const good = er.filter((x) => x.n), none = er.length - good.length, m2 = good.length ? good[0].n : 1;
   const eqList = el('ol', 'eqrank', ...good.slice(0, 8).map((x) => {
-    const bar = el('div', 'bar' + (x.e.final && !x.e.ai ? ' fin' : '')); bar.style.width = x.n / m2 * 100 + '%';
+    const bar = el('div', 'rate' + (x.e.final && !x.e.ai ? ' fin' : '')); bar.style.width = x.n / m2 * 100 + '%';
     return el('li', '', el('div', '', el('strong', '', x.e.platform), x.e.final && !x.e.ai ? el('span', 'fin-l', '  ★ Recherche finale') : null, el('div', '', eqEl(x.e.equation))),
       el('div', 'num', el('b', '', num(x.n)), el('span', '', plural(x.n, 'texte épinglé', 'textes épinglés') + (x.e.count ? ` pour ${s(x.e.count, 'résultat')}` : '')), bar));
   }));
@@ -3465,7 +3679,7 @@ const eqFor = (name) => EQ.find((v) => v.some((b) => b.name === name || (b.base 
 let thOpen = new Set(); // concepts dont les descripteurs sont dépliés
 const newGuide = () => ({ q: '', bases: ['pubmed', 'eric', 'psy', 'scopus', 'wos'], own: {}, concepts: [{}, {}] });
 const guideOf = () => prefs.guide[project] || (isDemo() ? demo.guide : null);
-const preparing = (d) => creating || (project in prefs.guide && !prefs.guide[project].go && !d.es.length && !d.ps.length);
+const preparing = (d) => (project in prefs.guide && !prefs.guide[project].go && !d.es.length && !d.ps.length);
 const pickOf = (g, names) => EQ.filter((v) => names.some((n) => eqFor(n) === v)).map((v) => v.find((b) => g.bases.includes(b.id)) || v[0]);
 const eqText = (g, b) => (typeof g.own[b.id] === 'string' ? g.own[b.id] : SY.build(b.id, g.concepts).text);
 function copyBtn(cls, label, text, name) {
@@ -3476,7 +3690,7 @@ function copyBtn(cls, label, text, name) {
   c.setAttribute('aria-label', `Copier l’équation pour ${name}`); return c;
 }
 // Suppression d'un projet qui n'existe qu'ici, sans recherche consignée
-const dropBtn = () => btn('link', 'Supprimer cette recherche…', function () {
+const dropBtn = () => btn('link', 'Supprimer ce projet…', function () {
   const yes = btn('act danger', 'Supprimer', () => { KEYS.forEach((k) => delete prefs[k][project]); prefs.project = project = ''; savePrefs(); if (source.kind === 'demo') useDemo(); else { project = projects()[0] || ''; render(); } });
   this.replaceWith(el('p', '', `Supprimer « ${project} » et tout ce que vous y avez écrit ? `, yes, ' ', btn('act', 'Annuler', render))); yes.focus();
 });
@@ -3493,16 +3707,6 @@ function depart(d) {
     !d.es.length && !d.ps.length ? dropBtn() : null);
 }
 function prepa(d) {
-  if (creating) {
-    const inp = Object.assign(el('input'), { type: 'text', id: 'newName', maxLength: 200, placeholder: 'Nom du projet' }); inp.setAttribute('aria-label', 'Nom du projet');
-    const f = el('form', 'addb half', inp, el('button', '', 'Commencer'));
-    f.addEventListener('submit', (ev) => {
-      ev.preventDefault(); const v = inp.value.replace(/\s+/g, ' ').trim(); if (!v || v === '__proto__') return;
-      if (!projects().includes(v)) prefs.guide[v] = newGuide();
-      project = prefs.project = v; prefs.view = 'vue'; creating = false; eqBase = ''; thOpen = new Set(); savePrefs(); render(); const q = $('gQ'); if (q) q.focus();
-    });
-    return [el('p', 'lead', 'Donnez-lui le même nom que votre projet dans Helike : vos recherches viendront s’y ranger quand vous ouvrirez votre sauvegarde.'), f, btn('link', 'Annuler', () => { creating = false; render(); })];
-  }
   const g = mine('guide', newGuide()), keep = (draw = false) => setMine('guide', g, draw);
   const step = (n, title, ...kids) => el('section', 'st step', el('h2', '', el('span', 'n', String(n)), title), ...kids);
   const field = (label, node, cls) => { const l = el('label', cls || '', el('span', '', label), node); return l; };
@@ -3573,7 +3777,7 @@ function prepa(d) {
 }
 
 const VIEWS = { vue, equations: historique, stats }; // verif est masquée
-function show(v) { creating = asking = false; disc = -1; prefs.view = v; savePrefs(); render(); scrollTo(0, 0); }
+function show(v) { asking = false; disc = -1; prefs.view = v; savePrefs(); render(); scrollTo(0, 0); }
 function render() {
   if (prefs.view === 'seances') prefs.view = 'equations'; // ancien onglet Séances, réuni avec Historique
   const d = read(), v = VIEWS[prefs.view] ? prefs.view : 'vue';
@@ -3581,13 +3785,12 @@ function render() {
   const g = prefs.guide[project]; if (g && !g.go && (d.es.length || d.ps.length)) { g.go = (d.es[0] || d.ps[0]).createdAt; savePrefs(); }
   const prep = preparing(d); document.querySelector('.tabs').hidden = prep;
   document.querySelectorAll('.tabs button').forEach((b) => { b.classList.toggle('on', b.dataset.view === v); b.setAttribute('aria-selected', String(b.dataset.view === v)); });
-  $('title').textContent = creating ? 'Nouvelle recherche' : project || 'Aucun projet';
+  $('title').textContent = project || (orphans() ? T('project.none') : 'Aucun projet');
   $('sub').textContent = d.days.length ? `Recherche commencée le ${long(dayDate(d.days[0]))}, ${s(d.days.length, 'séance')}, dernière ${ago(dayDate(d.days.at(-1)).toISOString())}` : prep ? 'Préparation de la recherche' : (g && g.go ? `Recherche lancée le ${long(new Date(g.go))}. ` : '') + 'Aucune recherche consignée pour l’instant';
-  if (creating) $('sub').textContent = '';
   $('sub').hidden = !$('sub').textContent || (!prep && v !== 'vue'); // utile une fois, pas dans chaque onglet
-  $('newBtn').hidden = creating; $('exportBtn').hidden = prep || !d.es.length;
-  const ns = projects(), sel = $('project');
-  sel.hidden = ns.length < 2; sel.replaceChildren(...ns.map((n) => Object.assign(el('option', '', n), { value: n }))); sel.value = project;
+  $('exportBtn').hidden = prep || !d.es.length;
+  // les projets, dans la colonne : chacun a sa page, jamais de vue qui les mélange
+  JRSidebar.renderProjects({ names: projects(), orphans: orphans(), shown: project, active: null, count: (n) => entries.filter((e) => e.project === n).length, onShow: pick });
   const st = $('srcText'), b = (t) => el('b', '', t);
   if (source.kind === 'demo' && !isDemo()) st.replaceChildren(b(prep ? 'Recherche en préparation' : 'Recherche lancée'), 'Après vos premières recherches, cliquez sur Sauvegarde dans le journal Helike et ouvrez ici le fichier obtenu.');
   else if (source.kind === 'demo') st.replaceChildren(b('Projet d’exemple'), 'Nombres de résultats inventés. Pour voir vos recherches : dans le journal Helike, cliquez sur Sauvegarde, puis ouvrez ici le fichier obtenu.');
@@ -3596,6 +3799,7 @@ function render() {
   $('openBtn').hidden = source.kind === 'live'; $('resetBtn').hidden = source.kind !== 'file';
   $('view').replaceChildren(...(prep ? prepa(d) : VIEWS[v](d)));
 }
+function pick(name) { closePage(); asking = false; disc = -1; project = prefs.project = name; eqBase = ''; allTodo = asideOpen = false; savePrefs(); say(''); render(); scrollTo(0, 0); }
 const say = (t) => { $('msg').textContent = t; $('msg').hidden = !t; };
 
 // Fichiers « helike-tableau » téléchargés avant le retrait du bouton « Enregistrer mes ajouts » : encore lisibles, contrôlés champ par champ
@@ -3638,16 +3842,21 @@ const askWipe = (on) => { $('wipeAsk').hidden = !on; $('wipeBtn').hidden = on; $
 $('wipeBtn').addEventListener('click', () => askWipe(true));
 $('wipeNo').addEventListener('click', () => askWipe(false));
 $('wipeYes').addEventListener('click', async () => {
+  closePage(); // d'abord : fermer un rapport enregistre ce qui vient d'y être écrit
   let done = await store('readwrite', (o) => o.clear()) !== null;
   try { localStorage.removeItem(PREF); } catch (_) { done = false; }
-  prefs = freshPrefs(); unsaved = creating = asking = allTodo = asideOpen = false; eqBase = project = ''; askWipe(false);
+  prefs = freshPrefs(); theme(); unsaved = asking = allTodo = asideOpen = false; eqBase = project = ''; askWipe(false);
   if (source.kind === 'live') render(); else useDemo();
   say(done ? 'Tout a été effacé de ce navigateur.' : 'Ce navigateur a refusé l’effacement. Supprimez les données du site helike.ca dans ses réglages.');
 });
 // effacé depuis un autre onglet : celui-ci ne doit pas réécrire l'ancien contenu
 addEventListener('storage', (ev) => { if (ev.key === PREF && ev.newValue === null) location.reload(); });
-$('newBtn').addEventListener('click', () => { creating = true; asking = false; render(); scrollTo(0, 0); $('newName').focus(); });
-$('project').addEventListener('change', (ev) => { creating = asking = false; disc = -1; project = ev.target.value; prefs.project = project; eqBase = ''; allTodo = asideOpen = false; savePrefs(); render(); });
+JRSidebar.bindNewProject((v) => {
+  v = v.replace(/\s+/g, ' '); if (v === '__proto__') return;
+  if (!projects().includes(v)) { prefs.guide[v] = newGuide(); prefs.view = 'vue'; thOpen = new Set(); }
+  pick(v); setTimeout(() => $('gQ')?.focus({ preventScroll: true }));
+});
+$('themeBtn').addEventListener('click', () => { prefs.theme = { auto: 'light', light: 'dark', dark: 'auto' }[theme()]; theme(); savePrefs(); });
 document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => { eqBase = ''; show(b.dataset.view); }));
 let depth = 0;
 const files = (ev) => ev.dataTransfer && [...ev.dataTransfer.types].includes('Files');
