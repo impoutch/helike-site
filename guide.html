@@ -13,7 +13,7 @@
 <main>
   <p class="lang"><a href="index.html">Helike</a><a href="#en" lang="en">English</a></p>
   <h1>Guide d'utilisation</h1>
-  <p class="tag">Helike 0.46 · Firefox et Chrome</p>
+  <p class="tag">Helike 0.49 · Firefox et Chrome</p>
 
   <nav class="toc"><ol>
     <li><a href="#installer">Installer Helike</a></li>
@@ -33,7 +33,7 @@
   <ul>
     <li>Installez Helike depuis la boutique de votre navigateur (Firefox ou Chrome), puis épinglez son icône (le H doré sur fond bordeaux) dans la barre d'outils pour l'avoir sous la main.</li>
     <li>Au premier lancement, un bandeau d'accueil vous demande de créer votre premier <strong>projet</strong> (ex. «&nbsp;Thèse – revue de littérature&nbsp;») : chaque recherche est consignée dans le projet actif. Helike ne consigne rien tant qu'il n'y a pas de projet.</li>
-    <li>Pour changer de projet ou en créer un autre, cliquez sur la pastille <span class="k">Projet actif</span>, dans le journal ou dans la fenêtre de l'icône (le «&nbsp;popup&nbsp;») : la liste de vos projets s'ouvre, avec <span class="k">Nouveau projet…</span> en bas.</li>
+    <li>Pour créer un autre projet, cliquez sur <span class="k">+ Nouveau projet</span>, en haut de la colonne de gauche du journal : il devient le projet actif. Dans la fenêtre de l'icône (le «&nbsp;popup&nbsp;»), cliquez sur le nom du projet pour en changer ou en créer un.</li>
   </ul>
 
   <h2 id="chercher">2. Chercher : Helike consigne tout seul</h2>
@@ -49,23 +49,28 @@
   <ul>
     <li>Toutes vos recherches sont consignées, y compris les étapes intermédiaires. Celles que vous déclarerez dans votre méthodologie, marquez-les d'une étoile : <span class="k">★ Recherche finale</span>.</li>
     <li>Depuis le popup : <span class="k">Marquer comme recherche finale</span> ; <span class="k">+ Ajouter une note</span> permet de noter pourquoi cette recherche, la pertinence des résultats… Depuis le journal : cliquez sur l'étoile de la première colonne.</li>
-    <li>La ligne <strong>Résultats des recherches finales ★</strong>, sous le nom du projet, additionne, pour chaque plateforme, les recherches finales : c'est le total de résultats par plateforme, avant élimination des doublons. Si deux recherches finales d'une même plateforme ont la même équation (une version filtrée et une version élargie, par exemple), Helike vous prévient : elles se recoupent et certains résultats seraient comptés deux fois.</li>
+    <li>Le bandeau en haut du journal montre le <strong>total des recherches finales</strong> du projet, avant élimination des doublons, avec une barre par recherche finale. Cliquez sur une barre pour retrouver sa recherche dans la liste. Si deux recherches finales d'une même plateforme ont la même équation (une version filtrée et une version élargie, par exemple), Helike vous prévient : elles se recoupent et certains résultats seraient comptés deux fois.</li>
   </ul>
 
   <h2 id="journal">4. Le journal</h2>
+  <a class="shot" href="img/journal-fr.webp"><img src="img/journal-fr.webp" width="1800" height="1125" loading="lazy" alt="Le journal d’Helike : projets à gauche, total des recherches finales en haut, puis la liste des recherches avec leur équation, leurs filtres et leur nombre de résultats."></a>
   <ul>
     <li>Bouton <span class="k">Ouvrir le journal</span> dans le popup.</li>
-    <li>Deux onglets : <span class="k">Recherches</span> et <span class="k">Textes épinglés</span> (voir la section suivante).</li>
-    <li>Filtres en haut : projet, recherches finales, plateforme, et une recherche dans les équations et les notes.</li>
+    <li>Vos projets sont dans la colonne de gauche. Cliquer sur un projet l'affiche, sans changer le projet actif, celui où Helike range vos recherches (il porte la mention «&nbsp;actif&nbsp;»). Pour y ranger les prochaines, cliquez sur <span class="k">Rendre actif</span>, à côté de son nom.</li>
+    <li>Deux onglets au-dessus de la liste : <span class="k">Recherches</span> et <span class="k">Textes épinglés</span> (voir la section suivante).</li>
+    <li>Filtres : recherches finales, plateforme, et une recherche dans les équations et les notes du projet affiché.</li>
     <li>Cliquer sur une équation relance la recherche sur la plateforme.</li>
-    <li>Le petit logo collé à la fin de chaque équation la copie, prête à coller. Pour ProQuest, c'est l'équation exacte, avec les sujets du thésaurus, qui est copiée ; le tableau, lui, montre les mots-clés, et les sujets choisis apparaissent dans les filtres.</li>
-    <li>Une note se trouve sous l'équation : <span class="k">+ note</span>, puis Entrée pour l'enregistrer (Maj+Entrée pour aller à la ligne). Le projet d'une recherche se modifie directement dans le tableau. Une même recherche relancée plus tard est repérée comme <em>relance</em>, avec l'écart du nombre de résultats.</li>
+    <li>La petite icône à la fin de chaque équation la copie, prête à coller. Pour ProQuest, c'est l'équation exacte, avec les sujets du thésaurus, qui est copiée ; le tableau, lui, montre les mots-clés, et les sujets choisis apparaissent dans les filtres.</li>
+    <li>Une note se trouve sous l'équation : <span class="k">+ note</span>, puis Entrée pour l'enregistrer (Maj+Entrée pour aller à la ligne). Pour changer une recherche de projet, cliquez sur le petit dossier au bout de sa ligne. Une même recherche relancée plus tard est repérée comme <em>relance</em>, avec l'écart du nombre de résultats.</li>
     <li>La colonne marquée d'une épingle indique combien de textes ont été épinglés depuis chaque recherche.</li>
     <li>Les recherches sont regroupées par jour. Un nombre de résultats manquant ou faux se corrige d'un clic sur le nombre ; il est alors marqué «&nbsp;saisi à la main&nbsp;» (vider le champ rend le nombre lu par Helike).</li>
-    <li>La croix au bout d'une ligne supprime une seule recherche ; <span class="k">Supprimer le projet actif…</span>, en bas du menu du projet actif, efface les recherches et les textes épinglés de ce projet seulement. Le projet utilisé le plus récemment devient alors actif ; s'il n'en reste aucun, Helike vous en redemande un.</li>
+    <li>La croix au bout d'une ligne supprime une seule recherche ; <span class="k">Supprimer ce projet…</span>, dans le menu <span class="k">⋯</span> à côté du nom du projet, efface les recherches et les textes épinglés de ce projet seulement. Si c'était le projet actif, le projet utilisé le plus récemment le devient ; s'il n'en reste aucun, Helike vous en redemande un.</li>
+    <li><span class="k">Sans projet</span> n'apparaît dans la colonne que si des recherches ou des textes n'ont pas de projet (après la restauration d'une ancienne sauvegarde, par exemple) : le petit dossier permet de les ranger.</li>
+    <li>En bas de la colonne : <span class="k">Hors campus</span>, <span class="k">Sauvegarde</span>, <span class="k">Écrivez-nous</span>, la langue et le thème (clair, sombre ou automatique).</li>
   </ul>
 
   <h2 id="epingler">5. Épingler des textes et les envoyer vers Zotero</h2>
+  <a class="shot small" href="img/fenetre-fr.webp"><img src="img/fenetre-fr.webp" width="820" height="944" loading="lazy" alt="La fenêtre d’Helike sur la page d’un article : titre, auteurs, revue, et le bouton Épingler ce texte."></a>
   <ul>
     <li>Sur la page d'un article (ou d'un livre, d'une thèse, d'un chapitre), ouvrez le popup : Helike affiche le titre, les auteurs, l'année et la revue qu'il a lus dans la page. Cliquez sur <span class="k">Épingler ce texte</span>. Ça marche sur les plateformes prises en charge comme chez les éditeurs (Wiley, Sage, MDPI…).</li>
     <li>Helike note d'où vient le texte : la recherche faite dans cet onglet, ou dans l'onglet d'où vous l'avez ouvert. Sinon, il le rattache à la dernière recherche du projet et l'indique.</li>
@@ -85,23 +90,26 @@
     <li><strong>Undermind</strong> : une entrée par recherche approfondie, notée quand la recherche se termine : la question posée, le titre que lui donne Undermind, vos précisions et le nombre d'articles trouvés. <strong>Laissez l'onglet Undermind ouvert jusqu'à la fin de la recherche</strong> (plusieurs minutes) : une recherche qui se termine onglet fermé n'est pas consignée.</li>
     <li><strong>Asta</strong> : une entrée par question terminée (quand « View N Papers » s'affiche) : la question posée, le mode (Find papers…), les requêtes lancées par l'outil, ses critères de pertinence et le nombre d'articles trouvés. Asta demande d'accepter ses conditions d'utilisation avant la première recherche.</li>
     <li>Consensus : les filtres ne s'appliquent qu'à la première question d'une conversation. Helike les lit sur les pastilles affichées au-dessus de la question ; si Consensus en cache une partie («&nbsp;+16&nbsp;»), le détail vient du panneau <span class="k">Filter</span> tel que vous l'avez rempli.</li>
-    <li>Helike lit seulement ce qui est affiché à l'écran : il n'envoie aucune requête à ces services, conformément à leurs conditions d'utilisation. Ces recherches ont leur propre section dans l'annexe et ne comptent pas dans la ligne Résultats.</li>
+    <li>Helike lit seulement ce qui est affiché à l'écran : il n'envoie aucune requête à ces services, conformément à leurs conditions d'utilisation. Ces recherches ont leur propre section dans l'annexe et ne comptent pas dans le total des recherches finales.</li>
   </ul>
 
   <h2 id="exporter">7. Exporter l'annexe</h2>
+  <a class="shot" href="img/exporter-fr.webp"><img src="img/exporter-fr.webp" width="1800" height="1125" loading="lazy" alt="Le menu Exporter : rapport court, rapport standard, rapport complet PRISMA-S et textes épinglés."></a>
   <ul>
-    <li><span class="k">Exporter ▾</span> exporte <strong>ce qui est affiché</strong> : filtrez d'abord (ex. projet + «&nbsp;Recherches finales&nbsp;»).</li>
-    <li><strong>Word</strong> : annexe prête à insérer dans un mémoire, une thèse ou un article — sommaire, nombre de résultats par plateforme, détail de chaque recherche, et liste des textes épinglés avec la recherche qui les a fait trouver. Elle reprend les éléments PRISMA-S sur les bases et les stratégies de recherche (items 1, 8, 9, 13 et 15).</li>
-    <li><strong>PDF</strong> : la fenêtre d'impression s'ouvre directement ; choisissez «&nbsp;Enregistrer au format PDF&nbsp;».</li>
-    <li><strong>CSV</strong> : tableau à ouvrir dans Excel ou un autre tableur.</li>
+    <li><span class="k">Exporter ▾</span> exporte <strong>ce qui est affiché</strong> : choisissez le projet, puis filtrez au besoin (ex. «&nbsp;Recherches finales&nbsp;»). Trois rapports, chacun en Word, PDF ou CSV :</li>
+    <li><strong>Rapport court</strong> : une page pour une rencontre, avec les recherches finales, les recherches prévues et les derniers textes épinglés.</li>
+    <li><strong>Rapport standard</strong> : l'annexe prête à insérer dans un mémoire, une thèse ou un article, avec un sommaire, le nombre de résultats par base, le détail de chaque recherche, et la liste des textes épinglés avec la recherche qui les a fait trouver. Il reprend les éléments PRISMA-S sur les bases et les stratégies de recherche (éléments 1, 8, 9, 13 et 15).</li>
+    <li><strong>Rapport complet (PRISMA-S)</strong> : les 16 points, pour une revue systématique. <span class="k">Répondre et exporter…</span> ouvre une page où Helike remplit seul ce qu'il sait et vous pose quelques questions facultatives. Une réponse vide devient «&nbsp;À préciser&nbsp;» dans le rapport. Vos réponses sont gardées avec le projet.</li>
+    <li><strong>PDF</strong> : la fenêtre d'impression s'ouvre directement ; choisissez «&nbsp;Enregistrer au format PDF&nbsp;». <strong>CSV</strong> : un tableau à ouvrir dans Excel ou un autre tableur.</li>
   </ul>
+  <a class="shot" href="img/rapport-fr.webp"><img src="img/rapport-fr.webp" width="1800" height="1125" loading="lazy" alt="Le rapport complet : les questions à gauche, l’état des 16 points de PRISMA-S à droite."></a>
 
   <h2 id="sauvegarder">8. Sauvegarder son journal</h2>
   <ul>
     <li>Le journal est gardé dans votre navigateur seulement. Désinstaller Helike, changer de navigateur ou d'ordinateur : le journal ne suit pas.</li>
-    <li><span class="k">Sauvegarde ▾</span> → <span class="k">Sauvegarder tout le journal</span> crée un fichier .json dans votre dossier de téléchargements ; <span class="k">Restaurer une sauvegarde</span> le réimporte (les recherches déjà présentes sont conservées). C'est aussi la façon de passer son journal d'un ordinateur ou d'un navigateur à l'autre.</li>
-    <li>La date de la dernière sauvegarde est indiquée dans le menu <span class="k">Sauvegarde</span>. Si des recherches ne sont dans aucune sauvegarde depuis plus d'une semaine, un rappel s'affiche dans le journal.</li>
-    <li>La sauvegarde contient aussi vos textes épinglés.</li>
+    <li><span class="k">Sauvegarde</span>, en bas de la colonne de gauche, puis <span class="k">Sauvegarder maintenant</span> crée un fichier .json dans votre dossier de téléchargements ; <span class="k">Restaurer une sauvegarde</span> le réimporte (les recherches déjà présentes sont conservées). C'est aussi la façon de passer son journal d'un ordinateur ou d'un navigateur à l'autre.</li>
+    <li>La date de la dernière sauvegarde est indiquée à côté du bouton <span class="k">Sauvegarde</span>. Si des recherches ne sont dans aucune sauvegarde depuis plus d'une semaine, un rappel s'affiche dans le journal.</li>
+    <li>La sauvegarde contient tous vos projets, y compris vos textes épinglés et vos réponses au rapport complet.</li>
     <li>Le fichier n'est pas chiffré : il est lisible par quiconque a accès à votre ordinateur.</li>
   </ul>
 
@@ -109,7 +117,7 @@
   <ul>
     <li>Hors campus, beaucoup de bibliothèques donnent accès aux bases payantes par un proxy (EZproxy) qui change l'adresse du site (ex. <code>www-proquest-com.ezproxy.univ.ca</code>).</li>
     <li>Sur une page passée par le proxy, ouvrez le popup : Helike affiche le domaine détecté et propose <span class="k">Autoriser Helike sur ce proxy</span>. Vérifiez qu'il s'agit bien du proxy de votre bibliothèque, acceptez, puis rechargez la page.</li>
-    <li>Autre possibilité : menu <span class="k">Hors campus ▾</span> du journal, où l'on colle le domaine du proxy. Ce menu liste aussi les proxys autorisés, avec un bouton pour les retirer.</li>
+    <li>Autre possibilité : le bouton <span class="k">Hors campus</span>, en bas de la colonne de gauche du journal, où l'on colle le domaine du proxy. Il liste aussi les proxys autorisés, avec un bouton pour les retirer.</li>
     <li>L'adresse notée dans le journal est celle du site d'origine, utilisable par n'importe qui.</li>
   </ul>
 
@@ -122,17 +130,17 @@
   </ul>
 
   <h2 id="aide">11. Signaler un problème</h2>
-  <p>Le plus simple : le lien <span class="k">Une suggestion, un bug, une plateforme à ajouter&nbsp;? Écrivez-nous</span> en bas du popup et du journal, ou <a href="https://docs.google.com/forms/d/e/1FAIpQLSe7uaMrdlYzTh2SAk1WCn-XUjPD6K7WmzuD_Lf5RYGt21luvQ/viewform">ce formulaire</a> (deux questions). Pour joindre une capture d'écran, écrivez plutôt à <a href="mailto:contact@helike.ca">contact@helike.ca</a> en indiquant la plateforme, ce que vous avez fait et ce que le journal a noté. N'envoyez pas votre sauvegarde complète : elle contient tout votre historique de recherche.</p>
+  <p>Le plus simple : le lien <span class="k">Écrivez-nous</span>, en bas du popup et de la colonne de gauche du journal, ou <a href="https://docs.google.com/forms/d/e/1FAIpQLSe7uaMrdlYzTh2SAk1WCn-XUjPD6K7WmzuD_Lf5RYGt21luvQ/viewform">ce formulaire</a> (deux questions). Pour joindre une capture d'écran, écrivez plutôt à <a href="mailto:contact@helike.ca">contact@helike.ca</a> en indiquant la plateforme, ce que vous avez fait et ce que le journal a noté. N'envoyez pas votre sauvegarde complète : elle contient tout votre historique de recherche.</p>
 
   <section class="en" id="en" lang="en">
     <h1>User guide</h1>
-    <p class="tag">Helike 0.46 · Firefox and Chrome</p>
+    <p class="tag">Helike 0.49 · Firefox and Chrome</p>
 
     <h2>1. Install Helike</h2>
     <ul>
       <li>Install Helike from your browser's store (Firefox or Chrome), then pin its icon (the gold H on burgundy) to the toolbar.</li>
       <li>On first launch, a welcome banner asks you to name your <strong>project</strong> (e.g. “Thesis – literature review”): every search is logged in the active project. Helike records nothing until a project exists.</li>
-      <li>To switch projects or create another one, click the <span class="k">Active project</span> chip, in the log or in the icon's window (the popup): your projects are listed, with <span class="k">New project…</span> at the bottom.</li>
+      <li>To create another project, click <span class="k">+ New project</span>, at the top of the log's left column: it becomes the active project. In the icon's window (the popup), click the project name to switch projects or create one.</li>
     </ul>
 
     <h2>2. Search: Helike logs automatically</h2>
@@ -148,23 +156,28 @@
     <ul>
       <li>All your searches are logged, intermediate steps included. Star the ones you will report in your methodology: <span class="k">★ Final search</span>.</li>
       <li>From the popup: <span class="k">Mark as final search</span>; <span class="k">+ Add a note</span> lets you note why this search, how relevant the results are… From the log: click the star in the first column.</li>
-      <li>The log's <strong>Results of final searches ★</strong> line, under the project name, adds up, for each platform, the final searches: the total results per platform, before removing duplicates. If two final searches on the same platform use the same query (a filtered and a broader version, for example), Helike warns you: they overlap and some results would be counted twice.</li>
+      <li>The banner at the top of the log shows the <strong>total of the project's final searches</strong>, before removing duplicates, with one bar per final search. Click a bar to find its search in the list. If two final searches on the same platform use the same query (a filtered and a broader version, for example), Helike warns you: they overlap and some results would be counted twice.</li>
     </ul>
 
     <h2>4. The log</h2>
+    <a class="shot" href="img/journal-en.webp"><img src="img/journal-en.webp" width="1800" height="1125" loading="lazy" alt="The Helike log: projects on the left, total of the final searches at the top, then the list of searches with their search string, filters and result count."></a>
     <ul>
       <li><span class="k">Open the log</span> in the popup.</li>
-      <li>Two tabs: <span class="k">Searches</span> and <span class="k">Pinned texts</span> (see the next section).</li>
-      <li>Filters at the top: project, final searches, platform, and a search in search strings and notes.</li>
+      <li>Your projects are in the left column. Clicking a project shows it, without changing the active project, the one where Helike files your searches (it is marked “active”). To file the next ones there, click <span class="k">Make active</span>, next to its name.</li>
+      <li>Two tabs above the list: <span class="k">Searches</span> and <span class="k">Pinned texts</span> (see the next section).</li>
+      <li>Filters: final searches, platform, and a search in the search strings and notes of the project shown.</li>
       <li>Click a search string to run the search again on the platform.</li>
-      <li>The small logo at the end of each search string copies it, ready to paste. For ProQuest, the exact search string, thesaurus subjects included, is copied; the table shows the keywords, and the chosen subjects appear in the filters.</li>
-      <li>A note sits under the search string: <span class="k">+ note</span>, then Enter to save it (Shift+Enter for a new line). A search's project is edited directly in the table. The same search run again later is flagged as a <em>rerun</em>, with the change in result count.</li>
+      <li>The small icon at the end of each search string copies it, ready to paste. For ProQuest, the exact search string, thesaurus subjects included, is copied; the table shows the keywords, and the chosen subjects appear in the filters.</li>
+      <li>A note sits under the search string: <span class="k">+ note</span>, then Enter to save it (Shift+Enter for a new line). To move a search to another project, click the small folder at the end of its line. The same search run again later is flagged as a <em>rerun</em>, with the change in result count.</li>
       <li>The column marked with a pin shows how many texts were pinned from each search.</li>
       <li>Searches are grouped by day. A missing or wrong result count can be corrected by clicking the number; it is then marked “entered by hand” (emptying the field restores the count Helike read).</li>
-      <li>The cross at the end of a line deletes one search; <span class="k">Delete active project…</span>, at the bottom of the active project menu, erases that project's searches and pinned texts only. The most recently used project then becomes active; if none is left, Helike asks you for a new one.</li>
+      <li>The cross at the end of a line deletes one search; <span class="k">Delete this project…</span>, in the <span class="k">⋯</span> menu next to the project name, erases that project's searches and pinned texts only. If it was the active project, the most recently used one becomes active; if none is left, Helike asks you for a new one.</li>
+      <li><span class="k">No project</span> appears in the column only if some searches or texts have no project (after restoring an old backup, for example): the small folder lets you file them.</li>
+      <li>At the bottom of the column: <span class="k">Off campus</span>, <span class="k">Backup</span>, <span class="k">Write to us</span>, the language and the theme (light, dark or automatic).</li>
     </ul>
 
     <h2>5. Pin texts and send them to Zotero</h2>
+    <a class="shot small" href="img/fenetre-en.webp"><img src="img/fenetre-en.webp" width="820" height="944" loading="lazy" alt="The Helike window on an article page: title, authors, journal, and the Pin this text button."></a>
     <ul>
       <li>On the page of an article (or a book, thesis or chapter), open the popup: Helike shows the title, authors, year and journal it read on the page. Click <span class="k">Pin this text</span>. It works on supported platforms and on publisher sites (Wiley, Sage, MDPI…).</li>
       <li>Helike notes where the text came from: the search run in that tab, or in the tab you opened it from. Otherwise it links it to the project's latest search and says so.</li>
@@ -184,22 +197,25 @@
       <li><strong>Undermind</strong>: one entry per deep search, recorded when the search finishes: the question asked, the title Undermind gives it, your clarifications and the number of papers found. <strong>Keep the Undermind tab open until the search is complete</strong> (several minutes): a search that finishes while the tab is closed is not logged.</li>
       <li><strong>Asta</strong>: one entry per finished question (when “View N Papers” appears): the question asked, the mode (Find papers…), the queries the tool ran, its relevance criteria and the number of papers found. Asta asks you to accept its terms of use before the first search.</li>
       <li>Consensus applies filters to the first question of a conversation only. Helike reads them from the tags shown above the question; if Consensus hides some (“+16”), the details come from the <span class="k">Filter</span> panel as you filled it in.</li>
-      <li>Helike only reads what is shown on screen: it sends no request to these services, in line with their terms of use. These searches have their own section in the appendix and do not count in the Results line.</li>
+      <li>Helike only reads what is shown on screen: it sends no request to these services, in line with their terms of use. These searches have their own section in the appendix and do not count in the total of final searches.</li>
     </ul>
 
     <h2>7. Export the appendix</h2>
+    <a class="shot" href="img/exporter-en.webp"><img src="img/exporter-en.webp" width="1800" height="1125" loading="lazy" alt="The Export menu: short report, standard report, full PRISMA-S report and pinned texts."></a>
     <ul>
-      <li><span class="k">Export ▾</span> exports <strong>what is displayed</strong>: filter first (e.g. project + “Final searches”).</li>
-      <li><strong>Word</strong>: an appendix ready for a thesis or article — summary, results per platform, details of each search, and the pinned texts with the search that found them. It covers the PRISMA-S items on databases and search strategies (items 1, 8, 9, 13 and 15).</li>
-      <li><strong>PDF</strong>: the print dialog opens directly; choose “Save as PDF”.</li>
-      <li><strong>CSV</strong>: a table for Excel or any spreadsheet.</li>
+      <li><span class="k">Export ▾</span> exports <strong>what is displayed</strong>: choose the project, then filter if needed (e.g. “Final searches”). Three reports, each in Word, PDF or CSV:</li>
+      <li><strong>Short report</strong>: one page for a meeting, with the final searches, the planned searches and the latest pinned texts.</li>
+      <li><strong>Standard report</strong>: the appendix, ready for a thesis or article, with a summary, the results per database, the details of each search, and the pinned texts with the search that found them. It covers the PRISMA-S items on databases and search strategies (items 1, 8, 9, 13 and 15).</li>
+      <li><strong>Full report (PRISMA-S)</strong>: all 16 items, for a systematic review. <span class="k">Answer and export…</span> opens a page where Helike fills in what it knows and asks you a few optional questions. An empty answer becomes “To be specified” in the report. Your answers are kept with the project.</li>
+      <li><strong>PDF</strong>: the print dialog opens directly; choose “Save as PDF”. <strong>CSV</strong>: a table for Excel or any spreadsheet.</li>
     </ul>
+    <a class="shot" href="img/rapport-en.webp"><img src="img/rapport-en.webp" width="1800" height="1125" loading="lazy" alt="The full report: the questions on the left, the status of the 16 PRISMA-S items on the right."></a>
 
     <h2>8. Back up your log</h2>
     <ul>
       <li>The log is kept in your browser only. Uninstalling Helike, switching browsers or computers: the log does not follow.</li>
-      <li><span class="k">Backup ▾</span> → <span class="k">Back up the whole log</span> creates a .json file in your downloads folder; <span class="k">Restore a backup</span> imports it again (searches already in the log are kept). This is also how to move your log to another computer or browser.</li>
-      <li>The backup also contains your pinned texts. The date of the last backup is shown in the <span class="k">Backup</span> menu. If some searches have been in no backup for over a week, a reminder appears in the log.</li>
+      <li><span class="k">Backup</span>, at the bottom of the left column, then <span class="k">Back up now</span> creates a .json file in your downloads folder; <span class="k">Restore a backup</span> imports it again (searches already in the log are kept). This is also how to move your log to another computer or browser.</li>
+      <li>The backup contains all your projects, including your pinned texts and your full report answers. The date of the last backup is shown next to the <span class="k">Backup</span> button. If some searches have been in no backup for over a week, a reminder appears in the log.</li>
       <li>The file is not encrypted: anyone with access to your computer can read it.</li>
     </ul>
 
@@ -207,7 +223,7 @@
     <ul>
       <li>Off campus, many libraries give access to subscription databases through a proxy (EZproxy) that changes the site's address (e.g. <code>www-proquest-com.ezproxy.univ.edu</code>).</li>
       <li>On a page served through the proxy, open the popup: Helike shows the detected domain and offers <span class="k">Allow Helike on this proxy</span>. Check that it is your library's proxy, accept, then reload the page.</li>
-      <li>Alternatively, use the log's <span class="k">Off campus ▾</span> menu and paste the proxy domain. This menu also lists allowed proxies, with a button to remove them.</li>
+      <li>Alternatively, use the <span class="k">Off campus</span> button, at the bottom of the log's left column, and paste the proxy domain. It also lists allowed proxies, with a button to remove them.</li>
       <li>The address saved in the log is the original site's address, usable by anyone.</li>
     </ul>
 
@@ -220,7 +236,7 @@
     </ul>
 
     <h2>11. Report a problem</h2>
-    <p>The easiest way: the <span class="k">A suggestion, a bug, a platform to add? Write to us</span> link at the bottom of the popup and the log, or <a href="https://docs.google.com/forms/d/e/1FAIpQLSds3YNCCOYb06Co3VNR_ipqxJ22HIlTQAzhvXdJSnXeCwVnEw/viewform">this form</a> (two questions). To attach a screenshot, write to <a href="mailto:contact@helike.ca">contact@helike.ca</a> instead, with the platform, what you did and what the log recorded. Do not send your full backup: it contains your whole search history.</p>
+    <p>The easiest way: the <span class="k">Write to us</span> link, at the bottom of the popup and of the log's left column, or <a href="https://docs.google.com/forms/d/e/1FAIpQLSds3YNCCOYb06Co3VNR_ipqxJ22HIlTQAzhvXdJSnXeCwVnEw/viewform">this form</a> (two questions). To attach a screenshot, write to <a href="mailto:contact@helike.ca">contact@helike.ca</a> instead, with the platform, what you did and what the log recorded. Do not send your full backup: it contains your whole search history.</p>
   </section>
 
   <footer>© 2026 Helike. Tous droits réservés · All rights reserved.</footer>

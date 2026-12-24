@@ -19,6 +19,9 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
 .toc { background: #f3eee2; border: 1px solid var(--line); padding: 12px 20px; margin: 20px 0; font-size: .95rem; }
 .toc ol { margin: 4px 0; }
 .k { font-family: system-ui, sans-serif; font-size: .9em; background: #f3eee2; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+.shot { display: block; margin: 18px 0 22px; }
+.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+.shot.small { max-width: 360px; }
 .tip { border-left: 3px solid var(--accent); padding: 4px 12px; color: var(--muted); }
 .plat { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 8px 0 4px; }
 .plat th, .plat td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
