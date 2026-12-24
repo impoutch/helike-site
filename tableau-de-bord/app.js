@@ -2621,7 +2621,7 @@ const freshPrefs = (d) => ({ view: 'vue', ...obj(d), ...Object.fromEntries(KEYS.
 let prefs = freshPrefs();
 try { prefs = freshPrefs(JSON.parse(localStorage.getItem(PREF) || '{}')); } catch (_) { /* stockage indisponible */ }
 let unsaved = false;
-const UNSAVED = 'Vos derniers ajouts ne sont pas enregistrés dans ce navigateur : son stockage est plein ou bloqué. Cliquez sur « Enregistrer mes ajouts » pour les garder dans un fichier.';
+const UNSAVED = 'Vos derniers changements ne sont pas enregistrés : le stockage de ce navigateur est plein ou bloqué. Copiez ailleurs ce que vous venez d’écrire avant de fermer la page.';
 const LI = HelikeListes;
 let disc = -1, discPick = new Set(); // liste par discipline ouverte, et cases cochées
 const savePrefs = () => {
@@ -3402,7 +3402,7 @@ function render() {
 }
 const say = (t) => { $('msg').textContent = t; $('msg').hidden = !t; };
 
-// Ajouts faits ici (notes, listes, témoins, PRISMA-S) : un fichier à part, car la sauvegarde Helike ne les contient pas
+// Fichiers « helike-tableau » téléchargés avant le retrait du bouton « Enregistrer mes ajouts » : encore lisibles, contrôlés champ par champ
 const text = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
 const OK = {
   plan: (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').map((x) => x.slice(0, 100)).slice(0, 300) : []),
@@ -3423,10 +3423,6 @@ function restore(data) {
   for (const k of KEYS) for (const [name, v] of Object.entries(obj(obj(data.prefs)[k]))) if (name !== '__proto__') prefs[k][name] = OK[k](v);
   const kept = savePrefs(); render(); if (kept) say('Vos ajouts ont été repris.');
 }
-$('keepBtn').addEventListener('click', () => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify({ format: 'helike-tableau', version: 1, prefs: Object.fromEntries(KEYS.map((k) => [k, prefs[k]])) }, null, 2)], { type: 'application/json' }));
-  const a = Object.assign(el('a'), { href: url, download: `helike-tableau-${dayKey(new Date())}.json` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
 
 async function openFile(f) {
   if (!f) return;
